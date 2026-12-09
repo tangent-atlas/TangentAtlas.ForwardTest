@@ -61,7 +61,10 @@ def test_each_tier_starts_after_freezing_holds_its_size_and_rebalances_in_decemb
             assert len(f.readlines()) > 25
     assert dt.date(2026, 12, 11) in market.ranked_on
     assert set(market.pages) == {("NYSE", 0), ("NYSE", 100), ("NASDAQ", 0), ("NASDAQ", 100)}   # read only as far as needed
-    assert (tmp_path / "reports" / "joe50-2026-12.md").exists()
+    for name in tiers.TIERS:                           # the beta record ends at the close of December 31, 2026
+        with tiers.track_path(name).open() as f:
+            assert list(csv.DictReader(f))[-1]["date"] == "2026-12-31"
+    assert tiers.report("joe50", "2026-12") is not None    # December's report: written by forward.beta at the end
 
 
 def test_every_ranking_is_archived_privately_and_its_hash_published_once(tmp_path, monkeypatch):

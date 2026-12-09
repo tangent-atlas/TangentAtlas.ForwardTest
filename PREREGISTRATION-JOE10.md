@@ -1,5 +1,8 @@
 # Pre-registration §20: the Joe 10
 
+> **Ended at the close of December 31, 2026 (version 1.4).** The Joe 10 ran by these rules to that close and stopped, as a beta record, when the public test moved to one model, the Joe 20 (PREREGISTRATION-JOE20.md). Not because of results: at one to two months old they are noise. The record and a final report stay in this repository; the evaluations named below will not be made. See the README's "History of this record".
+
+
 *Frozen November 4, 2026, by Tangent Atlas, before the Joe 10 was run on any history and before its forward track's first close. Archived on Zenodo with version 1.1 of this repository. A change to these rules is a new model, published as such.*
 
 

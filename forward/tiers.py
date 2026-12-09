@@ -155,7 +155,7 @@ def archive_rankings() -> None:
     today = dt.date.today()
     state = _load(ARCHIVE_STATE) if ARCHIVE_STATE.exists() else {"last_date": today.isoformat()}
     last = dt.date.fromisoformat(state["last_date"])
-    for kind, day, quarter in common.quarter_events(last, today):
+    for kind, day, quarter in common.quarter_events(last, min(today, joe10.LAST_CLOSE + dt.timedelta(days=1))):
         if kind == "rank":
             candidates_as_of(day, f"quarterly ranking {quarter}")
     state["last_date"] = today.isoformat()
@@ -199,7 +199,7 @@ def advance(name: str, state: dict) -> None:
     today = dt.date.today()
     data = common.bars(sorted(set(p.weights) | set(p.units) | {"SPY"}), last - dt.timedelta(days=10), today)
     rows = []
-    for day in sorted(d for d in data["SPY"] if d > last):
+    for day in sorted(d for d in data["SPY"] if last < d <= joe10.LAST_CLOSE):
         previous = dt.date.fromisoformat(state["last_date"])
         for kind, target, quarter in common.quarter_events(previous, day):
             key = f"{kind} {quarter}"

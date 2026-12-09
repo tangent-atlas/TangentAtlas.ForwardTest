@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "daily; init (once, the Joe 10); or init-tiers (once, the Joe 25, Joe 50 and Joe 100)"
+        description: "daily; or init-joe20 (once, after the close of December 18, 2026)"
         default: daily
         required: true
 
@@ -21,13 +21,25 @@ jobs:
   run:
     runs-on: ubuntu-24.04
     env:
-      ARCHIVE_DIR: archive-private          # the ranking archive: licensed prices, never committed here
+      ARCHIVE_DIR: archive-private          # the beta tiers' ranking archive (to December 31, 2026): licensed, never committed here
+      ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 ranking: licensed, kept in the private repository
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pytest && python -m pytest -q
+      - name: Fetch the private archive
+        env:
+          ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+          ARCHIVE_REPOSITORY: ${{ vars.ARCHIVE_REPOSITORY }}
+        run: |
+          if [ -z "$ARCHIVE_TOKEN" ] || [ -z "$ARCHIVE_REPOSITORY" ]; then
+            echo "::error::ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set: the Joe 20's answers can't be read or kept."
+            exit 1
+          fi
+          git clone --depth 1 "https://x-access-token:${ARCHIVE_TOKEN}@github.com/${ARCHIVE_REPOSITORY}.git" private
+          (cd private && find answers -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort) > answers-before.txt || true
       - name: Run
         id: run
         env:
@@ -35,39 +47,36 @@ jobs:
           COMMAND: ${{ github.event.inputs.command || 'daily' }}
         run: |
           case "$COMMAND" in
-            init) python -m forward.joe10 init ;;
-            init-tiers) python -m forward.tiers init ;;
-            daily) python -m forward.joe10 daily && python -m forward.tiers daily ;;
+            init-joe20) python -m forward.joe20 init ;;
+            daily) python -m forward.joe10 daily && python -m forward.tiers daily && python -m forward.beta final && python -m forward.joe20 daily ;;
             *) echo "Unknown command: $COMMAND" && exit 1 ;;
           esac
-      - name: Keep the ranking archive in the private repository
-        env:
-          ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
-          ARCHIVE_REPOSITORY: ${{ vars.ARCHIVE_REPOSITORY }}
+      - name: Keep new answers and archive files in the private repository
         run: |
           shopt -s nullglob
-          files=(archive-private/*.json)
-          [ ${#files[@]} -eq 0 ] && exit 0
-          if [ -z "$ARCHIVE_TOKEN" ] || [ -z "$ARCHIVE_REPOSITORY" ]; then
-            echo "::error::A ranking was archived but ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set; its file would be lost."
-            exit 1
-          fi
-          git clone --depth 1 "https://x-access-token:${ARCHIVE_TOKEN}@github.com/${ARCHIVE_REPOSITORY}.git" private
-          for f in "${files[@]}"; do
+          for f in archive-private/*.json; do
             [ -e "private/$(basename "$f")" ] || cp "$f" private/      # an archived file is never overwritten
           done
           cd private
+          (find answers -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort) > ../answers-after.txt || true
+          # A ranking's answers are added once, in a new folder; a folder kept before is never changed.
+          for folder in $(comm -12 ../answers-before.txt ../answers-after.txt); do
+            if ! git diff --quiet -- "$folder" || [ -n "$(git ls-files --others --exclude-standard -- "$folder")" ]; then
+              echo "::error::$folder was kept before and has changed; it is never rewritten." && exit 1
+            fi
+          done
           git config user.name "forward-test"
           git config user.email "forward-test@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Ranking inputs: $(ls -1 ../archive-private | tr '\n' ' ')"
+          git diff --cached --quiet || git commit -m "Kept on $(date -u +%F)"
           git push
       - name: Commit
         run: |
           git config user.name "forward-test"
           git config user.email "forward-test@users.noreply.github.com"
           git add state data reports archive
-          git diff --cached --quiet || git commit -m "Close of $(jq -r .last_date state/joe10.json)"
+          last=$( [ -f state/joe20.json ] && jq -r .last_date state/joe20.json || jq -r .last_date state/joe10.json )
+          git diff --cached --quiet || git commit -m "Close of $last"
           git push
       - name: Monthly release
         if: steps.run.outputs.month != ''
@@ -75,8 +84,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MONTH: ${{ steps.run.outputs.month }}
         run: |
-          cat "${{ steps.run.outputs.report }}" > notes.md
-          for f in reports/joe25-$MONTH.md reports/joe50-$MONTH.md reports/joe100-$MONTH.md; do
+          gh release create "v$MONTH" --title "Results through $MONTH" --notes-file "${{ steps.run.outputs.report }}"
+      - name: The beta record's final release
+        if: steps.run.outputs.beta_report != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "${{ steps.run.outputs.beta_report }}" > notes.md
+          for f in reports/joe10-2026-12.md reports/joe25-2026-12.md reports/joe50-2026-12.md reports/joe100-2026-12.md; do
             [ -f "$f" ] && { echo; cat "$f"; } >> notes.md
           done
-          gh release create "v$MONTH" --title "Results through $MONTH" --notes-file notes.md
+          gh release create "beta-final" --title "The beta record, to December 31, 2026" --notes-file notes.md

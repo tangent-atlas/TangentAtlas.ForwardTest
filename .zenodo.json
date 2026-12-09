@@ -1,7 +1,7 @@
 {
-  "title": "The Joe 10 forward test",
+  "title": "The Joe 20 forward test",
   "upload_type": "dataset",
-  "description": "A pre-registered, daily-updated forward test of the Joe 10, Tangent Atlas's generic model of a personal index: the 10 largest US companies by full market value, Constant Weight, with its cash reset daily to hold 15% volatility. Compared with SPY and with SPY plus cash at the same risk. The rules and predictions are frozen before the first day; each monthly version adds results only. Version 1.0 froze a forward test of the Ken 11 (an illustration), withdrawn before its first close. Hypothetical performance; not investment advice.",
+  "description": "A pre-registered, daily-updated forward test of the Joe 20, Tangent Atlas's personal index: the 20 largest US companies by full market value, Constant Weight, with its cash reset daily to hold an 18% volatility target, against SPY fully invested. It tests one claim: a higher return than SPY at about SPY's risk. The rules and predictions are frozen before the first close (December 31, 2026); each monthly version adds results only. Earlier versions ran the Joe 10, Joe 25, Joe 50 and Joe 100 (November-December 2026, a beta record ended with a final report) and froze a test of the Ken 11, withdrawn before its first close. Hypothetical performance; not investment advice.",
   "creators": [
     {
       "name": "Tangent Atlas"

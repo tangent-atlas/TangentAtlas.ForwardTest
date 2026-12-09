@@ -14,11 +14,16 @@ import urllib.request
 BASE = "https://eodhd.com/api/"
 
 
-def _get(path: str, **params) -> object:
-    token = os.environ.get("EODHD_API_TOKEN")
-    if not token:
+def token() -> str:
+    value = os.environ.get("EODHD_API_TOKEN")
+    if not value:
         raise RuntimeError("EODHD_API_TOKEN is not set.")
-    query = urllib.parse.urlencode({**params, "api_token": token, "fmt": "json"})
+    return value
+
+
+def _get(path: str, **params) -> object:
+    token_ = token()
+    query = urllib.parse.urlencode({**params, "api_token": token_, "fmt": "json"})
     url = BASE + path + "?" + query
     for attempt in range(6):
         try:

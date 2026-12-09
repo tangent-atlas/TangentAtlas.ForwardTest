@@ -25,6 +25,7 @@ SHARE_BAND = 0.02        # the thermostat trades only when its target differs fr
 WEIGHT_BAND = 0.005      # otherwise a holding is traded back when it is more than 0.5% of the portfolio off its target
 SALE_FEE = 0.000021      # the SEC fee, 0.21 bp on sales
 EXCLUDED: set[str] = set()
+LAST_CLOSE = dt.date(2026, 12, 31)   # the Joe 10 and the tiers end at this close: a beta record (decisions of December 8-9, 2026)
 
 ROOT = common.ROOT
 STATE = ROOT / "state" / "joe10.json"
@@ -54,6 +55,7 @@ class Portfolio:
     cash: float = 1.0
     sleeve_returns: list[float] = field(default_factory=list)
     stocks_after: float | None = None               # the stock holdings' value after the last close's trades
+    target: float = TARGET                          # the volatility target (the Joe 10's 15%; the Joe 20 sets its own)
 
     def value(self, adjusted: dict[str, float]) -> float:
         return self.cash + sum(u * adjusted[c] for c, u in self.units.items())
@@ -73,7 +75,7 @@ class Portfolio:
 
     def start(self, adjusted: dict[str, float]) -> None:
         """Invest at the thermostat's first reading (the sleeve's returns so far set it)."""
-        share = min(1.0, TARGET / rules.volatility(self.sleeve_returns[-rules.WINDOW:]))
+        share = min(1.0, self.target / rules.volatility(self.sleeve_returns[-rules.WINDOW:]))
         value = self.value(adjusted)
         self._trade_to({c: value * share * w for c, w in self.weights.items()}, adjusted)
         self.stocks_after = sum(u * adjusted[c] for c, u in self.units.items())
@@ -85,7 +87,7 @@ class Portfolio:
         self.sleeve_returns = (self.sleeve_returns + [sleeve])[-(rules.WINDOW + 5):]
         value = self.cash + stocks
         current = stocks / value
-        target = min(1.0, TARGET / rules.volatility(self.sleeve_returns[-rules.WINDOW:]))
+        target = min(1.0, self.target / rules.volatility(self.sleeve_returns[-rules.WINDOW:]))
         if abs(target - current) > SHARE_BAND:
             self._trade_to({c: value * target * w for c, w in self.weights.items()}, adjusted)     # every holding
         else:
@@ -167,7 +169,7 @@ def advance(state: dict) -> None:
     today = dt.date.today()
     data = common.bars(sorted(set(p.weights) | set(p.units) | {"SPY"}), last - dt.timedelta(days=10), today)
     rows = []
-    for day in sorted(d for d in data["SPY"] if d > last):
+    for day in sorted(d for d in data["SPY"] if last < d <= LAST_CLOSE):
         previous = dt.date.fromisoformat(state["last_date"])
         for kind, target, quarter in common.quarter_events(previous, day):
             key = f"{kind} {quarter}"

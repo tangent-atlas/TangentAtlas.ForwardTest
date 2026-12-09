@@ -1,32 +1,32 @@
-# The Joe 10 forward test, and the personal-index tiers
+# The Joe 20 forward test
 
-A public, dated record of how the **Joe 10** performs from November 2026 on: Tangent Atlas's generic model of a personal index, run by rules frozen before its first day. Beside it, from late November 2026, the **Joe 25, Joe 50 and Joe 100**: the same rules with more companies, one for each account size a customer's personal index defaults to.
+A public, dated record of how the **Joe 20** performs from December 31, 2026 on: Tangent Atlas's personal index of the 20 largest US companies, held at an 18% volatility target, run by rules frozen before its first close. It is compared with an S&P 500 fund (SPY) held fully invested, and tests one claim: **a higher return than SPY, at about SPY's risk.**
 
-- **The rules and predictions:** [PREREGISTRATION-JOE10.md](PREREGISTRATION-JOE10.md), archived on Zenodo as version 1.1 before the track began.
-- **The track:** [data/joe10.csv](data/joe10.csv), updated after every US market close: the share in stocks, and the Joe 10 and SPY, each starting at 1.0.
-- **The tiers' rules and predictions:** [PREREGISTRATION-TIERS.md](PREREGISTRATION-TIERS.md), archived on Zenodo as version 1.2 before their first close. Their tracks: [data/joe25.csv](data/), `joe50.csv`, `joe100.csv`.
-- **Monthly reports:** [reports/](reports/), every model every month, each also a release that Zenodo archives with its own DOI.
-- **The ranking archive:** at every quarterly ranking the full ranking inputs (every listing examined to find the 300 largest NYSE and Nasdaq companies that pass the rules) are kept privately, because they hold the vendor's licensed prices; their SHA-256 hashes are published the same day in [archive/hashes.csv](archive/hashes.csv), so any model later rebuilt from them can be shown to have had no look-ahead.
+- **The rules, the claim and the predictions:** [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), archived on Zenodo as version 1.4 before the first close.
+- **The track:** [data/joe20.csv](data/joe20.csv), updated after every US market close: the share in stocks, and the Joe 20 and SPY, each starting at 1.0 at the close of December 31, 2026.
+- **Monthly reports:** [reports/](reports/), every month, each also a release that Zenodo archives with its own DOI. Evaluations at one, three and five years.
+- **The answers kept:** every quarterly ranking's data from the vendor (EODHD) is kept privately, because it holds licensed prices; the SHA-256 of each ranking's manifest is published the same day in [archive/hashes.csv](archive/hashes.csv), so the ranking can later be rebuilt exactly and shown to have had no look-ahead.
+- **Parity with the ledger:** the ranking here and the one in Tangent Atlas's ledger are two independent implementations of the same rules, checked against each other on the same data: [parity/results.csv](parity/results.csv).
 
-In short, the Joe 10 holds the 10 largest US companies by full market value, weighted by size at each quarterly rebalance and traded back to those weights every day (Constant Weight). Its cash is set every day so its volatility stays at 15%, about an index fund's volatility in an average month. It is compared with SPY, and with SPY plus cash at the same risk.
+In short, the Joe 20 holds the 20 largest US companies by full market value, weighted by size at each quarterly rebalance and traded back to those weights every day (Constant Weight). Its cash is set every day so its volatility stays at 18%, about SPY's own over long periods: fully invested in calm markets, partly in cash in storms.
 
 ## Check it yourself
 
-The track is computed by [forward/](forward/) from closing prices and nothing else. With the rules and any source of daily closing prices, anyone can recompute every row. The code that runs each day is the code in this repository: see [.github/workflows/daily.yml](.github/workflows/daily.yml) and the run history under Actions.
+The track is computed by [forward/](forward/) from closing prices and nothing else. The code that runs each day is the code in this repository: see [.github/workflows/daily.yml](.github/workflows/daily.yml) and the run history under Actions.
 
 ```
-python -m pytest            # the rules, on synthetic markets with known answers
-EODHD_API_TOKEN=... python -m forward.joe10 daily
-EODHD_API_TOKEN=... python -m forward.tiers daily
+python -m pytest                                  # the rules, on synthetic markets with known answers
+EODHD_API_TOKEN=... python -m forward.joe20 daily
+python -m forward.parity <answers> <rankings.csv>  # the ranking against the ledger's, from the same answers
 ```
 
 ## History of this record
 
-Version 1.0 (November 4, 2026) froze a forward test of the Ken 11, the illustration on tangentatlas.com, built for one fictional customer (his own risk and his own exclusions). It was withdrawn on November 4, 2026, before its first close, so that the public record tests a generic model rather than an illustration; no Ken 11 results were ever computed. Its rules remain in version 1.0 on Zenodo.
+Version 1.0 (November 4, 2026) froze a forward test of the Ken 11, the illustration on tangentatlas.com, built for one fictional customer. It was withdrawn on November 4, 2026, before its first close, so that the public record tests a generic model rather than an illustration; no Ken 11 results were ever computed. Its rules remain in version 1.0 on Zenodo.
 
-Version 1.2 (November 2026) adds the Joe 25, Joe 50 and Joe 100 and the ranking archive. The Joe 10's rules, code and track are unchanged.
+Version 1.1 (November 2026) froze the Joe 10: the 10 largest US companies at a 15% volatility target. Version 1.2 added the Joe 25, Joe 50 and Joe 100 and the ranking archive. Version 1.3 (November 23, 2026) amended their eligibility rules before the December 2026 ranking (head office, the vendor's ADR flag, 12 months of trading).
 
-Version 1.3 (November 23, 2026) amends the rules of every track before the December 2026 ranking: the country is the company's head office and the vendor's ADR flag marks a depositary receipt (the vendor had begun reporting every US listing as a US company), and a listing is ranked only after 12 months of trading, as in the S&P 500. The tiers' pool becomes the 300 largest NYSE and Nasdaq companies that pass the rules (it had been the vendor's 300 largest US listings, of which 111 passed). It changes no holding to date and no backtest result; it keeps SpaceX out of the December 2026 Joe 10. See section 6 of [PREREGISTRATION-JOE10.md](PREREGISTRATION-JOE10.md).
+Version 1.4 (December 2026) starts the Joe 20 and ends the four earlier tracks at the close of December 31, 2026, as a beta record. On December 8, 2026 Tangent Atlas decided that its public test would run one model, chosen for the comparison a customer understands at once: more return than the fully invested index fund he would otherwise own, at about the same risk. The four tracks end for that reason, not because of their results: at one to two months old their returns are noise. Their rules, state, series and monthly reports stay here, with a final report ([reports/beta-final.md](reports/beta-final.md)); the one-, three- and five-year evaluations their pre-registrations named will not be made. Version 1.4 also moves the ranking to the method of Tangent Atlas's ledger (the vendor's daily file of every US listing, and share counts as they stood on the day, corrected for the vendor's handling of splits), so that the ranking tested here is the one customers' personal indexes use. See [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), sections 1 and 2.
 
 ## What this is not
 
