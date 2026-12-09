@@ -1,4 +1,4 @@
-"""The Joe 20: the 20 largest US companies, Constant Weight, held at an 18% volatility target (PREREGISTRATION-JOE20.md).
+"""The Joe 20 @ 18%: the 20 largest US companies, Constant Weight, held at an 18% volatility target (PREREGISTRATION-JOE20.md).
 
     python -m forward.joe20 prepare <export>   # December 11, 2026, evening: the first ranking's answers, from the ledger's
     python -m forward.joe20 init      # once, after the close of December 18, 2026: the first ranking and the warm-up
@@ -26,7 +26,7 @@ from pathlib import Path
 
 from . import answers, common, joe10, ranking, rules
 
-# The Joe 20's rules (frozen in PREREGISTRATION-JOE20.md).
+# The Joe 20 @ 18%'s rules (frozen in PREREGISTRATION-JOE20.md).
 SIZE = 20
 TARGET = 0.18                       # the volatility target
 FIRST_RANKING = dt.date(2026, 12, 11)
@@ -57,9 +57,9 @@ def rank_on(day: dt.date, also_examine: list[str], today: dt.date | None = None)
     store = answers.Store(folder, live=live)
     result = ranking.Builder(ranking.Source(store)).build(day, also_examine)
     if len(result.companies) < SIZE:
-        raise RuntimeError(f"The ranking on {day} found {len(result.companies)} eligible companies; the Joe 20 needs {SIZE}.")
+        raise RuntimeError(f"The ranking on {day} found {len(result.companies)} eligible companies; the Joe 20 @ 18% needs {SIZE}.")
     if live:
-        answers.publish(folder, day.isoformat(), f"EODHD answers for the Joe 20's ranking of {day.isoformat()}", HASHES)
+        answers.publish(folder, day.isoformat(), f"EODHD answers for the Joe 20 @ 18%'s ranking of {day.isoformat()}", HASHES)
         print(f"EODHD: {store.asked} requests, {store.calls} API calls.")
     top = result.companies[:SIZE]
     return {"ranked": day.isoformat(), "traded": result.trading_day.isoformat(),
@@ -74,10 +74,10 @@ def prepare(export: Path) -> None:
     source = answers.Store(Path(export))
     result = ranking.Builder(ranking.Source(source), parallelism=1).build(FIRST_RANKING)
     if len(result.companies) < SIZE:
-        raise RuntimeError(f"The ranking on {FIRST_RANKING} found {len(result.companies)} eligible companies; the Joe 20 needs {SIZE}.")
+        raise RuntimeError(f"The ranking on {FIRST_RANKING} found {len(result.companies)} eligible companies; the Joe 20 @ 18% needs {SIZE}.")
     folder = answers_dir() / FIRST_RANKING.isoformat()
     copied = source.copy(source.used, folder)
-    digest = answers.publish(folder, FIRST_RANKING.isoformat(), "EODHD answers for the Joe 20's first ranking (kept by the ledger's run that evening)", HASHES)
+    digest = answers.publish(folder, FIRST_RANKING.isoformat(), "EODHD answers for the Joe 20 @ 18%'s first ranking (kept by the ledger's run that evening)", HASHES)
     print(f"Ranking of {FIRST_RANKING} at the close of {result.trading_day}: {result.examined} listings examined, "
           f"{len(result.companies)} companies kept; {copied} answers copied to {folder}; manifest SHA-256 {digest}.")
     for c in result.companies[:SIZE]:
@@ -111,9 +111,9 @@ def portfolio_of(state: dict) -> joe10.Portfolio:
 def init(today: dt.date | None = None) -> None:
     today = today or dt.date.today()
     if STATE.exists():
-        sys.exit("The Joe 20 is already initialized.")
+        sys.exit("The Joe 20 @ 18% is already initialized.")
     if today <= FIRST_REBALANCE:
-        sys.exit(f"The Joe 20 is initialized after the close of {FIRST_REBALANCE}.")
+        sys.exit(f"The Joe 20 @ 18% is initialized after the close of {FIRST_REBALANCE}.")
     first = rank_on(FIRST_RANKING, [], today)
     warm_up = START - dt.timedelta(days=WARM_UP_DAYS)
     data = common.bars(sorted(first["values"]), dt.date.fromisoformat(first["traded"]) - dt.timedelta(days=10), FIRST_REBALANCE)
@@ -125,7 +125,7 @@ def init(today: dt.date | None = None) -> None:
     prices = common.bars(sorted(p.weights), begin - dt.timedelta(days=10), begin)
     p._trade_to(dict(p.weights), common.adjusted_on(prices, begin))          # fully invested at the start of the warm-up
     p.cash, p.stocks_after = 0.0, 1.0
-    state = {"model": "Joe 20", "size": SIZE, "target": TARGET, "start": START.isoformat(), "started": None,
+    state = {"model": "Joe 20 @ 18%", "size": SIZE, "target": TARGET, "start": START.isoformat(), "started": None,
              "first_ranking": first, "last_date": begin.isoformat(), "pending": None, "kept": first["kept"],
              "done": ["rank 2026-12", "rebalance 2026-12"], "joe20": None, "spy": None, "spy_adjusted": None}
     store_portfolio(state, p)
@@ -178,7 +178,7 @@ def advance(state: dict, today: dt.date | None = None) -> None:
             p.cash, p.stocks_after = 0.0, stocks
             if day >= START:
                 if day > START:
-                    raise RuntimeError(f"No close on {START}: the Joe 20's start day must be a trading day.")
+                    raise RuntimeError(f"No close on {START}: the Joe 20 @ 18%'s start day must be a trading day.")
                 scale = 1.0 / stocks                                   # the track starts at 1.0
                 p.units = {c: u * scale for c, u in p.units.items()}
                 p.stocks_after = 1.0
@@ -219,12 +219,12 @@ def report(month: str) -> Path | None:
     pct = lambda x: "n/a" if x is None else f"{x:.1%}"
     line = lambda name, x, v: f"| {name} | {pct(x['total'])} | {pct(x['annual'])} | {pct(x['volatility'])} | {pct(x['worst'])} | ${500_000 * v:,.0f} |"
     text = "\n".join([
-        f"# The Joe 20 forward test: {month}", "",
+        f"# The Joe 20 @ 18% forward test: {month}", "",
         f"From the close of {rows[0]['date']} to the close of {rows[-1]['date']}. Hypothetical performance of frozen, published rules"
         " (PREREGISTRATION-JOE20.md), computed from closing prices; not an account, not a recommendation, and no promise of any"
         " future result. As in an IRA: no tax; the SEC fee is the only trading cost; cash earns nothing.", "",
         "| | Total return | Annual return | Volatility | Worst drop | $500,000 is now |", "|---|---|---|---|---|---|",
-        line("Joe 20 (18% target)", j, joe[-1]), line("SPY, fully invested", s, spy[-1]), "",
+        line("Joe 20 @ 18%", j, joe[-1]), line("SPY, fully invested", s, spy[-1]), "",
         f"Stock share today: {float(rows[-1]['stock_share']):.0%}. Annual return is shown once the track is a year old; the"
         " comparison the pre-registration tests is made at one, three and five years.", ""])
     REPORTS.mkdir(exist_ok=True)

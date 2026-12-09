@@ -55,7 +55,7 @@ class Portfolio:
     cash: float = 1.0
     sleeve_returns: list[float] = field(default_factory=list)
     stocks_after: float | None = None               # the stock holdings' value after the last close's trades
-    target: float = TARGET                          # the volatility target (the Joe 10's 15%; the Joe 20 sets its own)
+    target: float = TARGET                          # the volatility target (the Joe 10's 15%; the Joe 20 @ 18% sets its own)
 
     def value(self, adjusted: dict[str, float]) -> float:
         return self.cash + sum(u * adjusted[c] for c, u in self.units.items())

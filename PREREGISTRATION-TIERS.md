@@ -1,6 +1,6 @@
 # Pre-registration §23: the personal-index tiers (Joe 25, Joe 50, Joe 100)
 
-> **Ended at the close of December 31, 2026 (version 1.4).** The Joe 25, Joe 50 and Joe 100 ran by these rules to that close and stopped, as a beta record, when the public test moved to one model, the Joe 20 (PREREGISTRATION-JOE20.md). Not because of results: at one to two months old they are noise. The record and a final report stay in this repository; the evaluations named below will not be made. See the README's "History of this record".
+> **Ended at the close of December 31, 2026 (version 1.4).** The Joe 25, Joe 50 and Joe 100 ran by these rules to that close and stopped, as a beta record, when the public test moved to one model, the Joe 20 @ 18% (PREREGISTRATION-JOE20.md). Not because of results: at one to two months old they are noise. The record and a final report stay in this repository; the evaluations named below will not be made. See the README's "History of this record".
 
 
 *Written November 23, 2026. Frozen when version 1.2 of this repository is released and archived on Zenodo, before the tiers' first close. A change to these rules is a new model, published as such. The Joe 10 (PREREGISTRATION-JOE10.md, §20) is unchanged.*

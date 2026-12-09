@@ -4,7 +4,7 @@
 
 The tracks are not withdrawn: their state, series and reports stay in this repository, and the final report says what they
 did from their starts to their last close. Why they end, stated in the README's "History of this record" and in
-PREREGISTRATION-JOE20.md: the public test now runs one model, the Joe 20 at an 18% target, chosen for the comparison it makes
+PREREGISTRATION-JOE20.md: the public test now runs one model, the Joe 20 @ 18%, chosen for the comparison it makes
 with a fully invested SPY fund; not because of these tracks' results, which at one to two months are noise.
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ def final(force: bool = False) -> Path | None:
                      f" {pct(model['volatility'])} | {pct(spy['volatility'])} | {pct(model['worst'])} | {pct(spy['worst'])} |")
     lines += ["", "A record of one to two months says nothing about how these rules compare with SPY over the years the"
               " pre-registrations named (one, three and five); those evaluations will not be made. The public forward test"
-              " continues with the Joe 20 (PREREGISTRATION-JOE20.md), from the close of December 31, 2026.", ""]
+              " continues with the Joe 20 @ 18% (PREREGISTRATION-JOE20.md), from the close of December 31, 2026.", ""]
     FINAL.parent.mkdir(parents=True, exist_ok=True)
     FINAL.write_text("\n".join(lines))
     out = os.environ.get("GITHUB_OUTPUT")

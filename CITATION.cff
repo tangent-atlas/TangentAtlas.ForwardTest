@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you refer to this forward test, please cite it as below."
-title: "The Joe 20 forward test"
-abstract: "A pre-registered, daily-updated forward test of the Joe 20: the 20 largest US companies, Constant Weight, held at an 18% volatility target, against SPY fully invested."
+title: "The Joe 20 @ 18% forward test"
+abstract: "A pre-registered, daily-updated forward test of the Joe 20 @ 18%: the 20 largest US companies, Constant Weight, held at an 18% volatility target, against SPY fully invested."
 type: software
 authors:
   - name: "Tangent Atlas"

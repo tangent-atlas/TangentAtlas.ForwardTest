@@ -1,14 +1,14 @@
-# The Joe 20 forward test
+# The Joe 20 @ 18% forward test
 
-A public, dated record of how the **Joe 20** performs from December 31, 2026 on: Tangent Atlas's personal index of the 20 largest US companies, held at an 18% volatility target, run by rules frozen before its first close. It is compared with an S&P 500 fund (SPY) held fully invested, and tests one claim: **a higher return than SPY, at about SPY's risk.**
+A public, dated record of how the **Joe 20 @ 18%** performs from December 31, 2026 on: Tangent Atlas's personal index of the 20 largest US companies, held at an 18% volatility target, run by rules frozen before its first close. It is compared with an S&P 500 fund (SPY) held fully invested, and tests one claim: **a higher return than SPY, at about SPY's risk.**
 
 - **The rules, the claim and the predictions:** [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), archived on Zenodo as version 1.4 before the first close.
-- **The track:** [data/joe20.csv](data/joe20.csv), updated after every US market close: the share in stocks, and the Joe 20 and SPY, each starting at 1.0 at the close of December 31, 2026.
+- **The track:** [data/joe20.csv](data/joe20.csv), updated after every US market close: the share in stocks, and the Joe 20 @ 18% and SPY, each starting at 1.0 at the close of December 31, 2026.
 - **Monthly reports:** [reports/](reports/), every month, each also a release that Zenodo archives with its own DOI. Evaluations at one, three and five years.
 - **The answers kept:** every quarterly ranking's data from the vendor (EODHD) is kept privately, because it holds licensed prices; the SHA-256 of each ranking's manifest is published the same day in [archive/hashes.csv](archive/hashes.csv), so the ranking can later be rebuilt exactly and shown to have had no look-ahead.
 - **Parity with the ledger:** the ranking here and the one in Tangent Atlas's ledger are two independent implementations of the same rules, checked against each other on the same data: [parity/results.csv](parity/results.csv).
 
-In short, the Joe 20 holds the 20 largest US companies by full market value, weighted by size at each quarterly rebalance and traded back to those weights every day (Constant Weight). Its cash is set every day so its volatility stays at 18%, about SPY's own over long periods: fully invested in calm markets, partly in cash in storms.
+In short, the Joe 20 @ 18% holds the 20 largest US companies by full market value, weighted by size at each quarterly rebalance and traded back to those weights every day (Constant Weight). Its cash is set every day so its volatility stays at 18%, about SPY's own over long periods: fully invested in calm markets, partly in cash in storms.
 
 ## Check it yourself
 
@@ -26,7 +26,7 @@ Version 1.0 (November 4, 2026) froze a forward test of the Ken 11, the illustrat
 
 Version 1.1 (November 2026) froze the Joe 10: the 10 largest US companies at a 15% volatility target. Version 1.2 added the Joe 25, Joe 50 and Joe 100 and the ranking archive. Version 1.3 (November 23, 2026) amended their eligibility rules before the December 2026 ranking (head office, the vendor's ADR flag, 12 months of trading).
 
-Version 1.4 (December 2026) starts the Joe 20 and ends the four earlier tracks at the close of December 31, 2026, as a beta record. On December 8, 2026 Tangent Atlas decided that its public test would run one model, chosen for the comparison a customer understands at once: more return than the fully invested index fund he would otherwise own, at about the same risk. The four tracks end for that reason, not because of their results: at one to two months old their returns are noise. Their rules, state, series and monthly reports stay here, with a final report ([reports/beta-final.md](reports/beta-final.md)); the one-, three- and five-year evaluations their pre-registrations named will not be made. Version 1.4 also moves the ranking to the method of Tangent Atlas's ledger (the vendor's daily file of every US listing, and share counts as they stood on the day, corrected for the vendor's handling of splits), so that the ranking tested here is the one customers' personal indexes use. See [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), sections 1 and 2.
+Version 1.4 (December 2026) starts the Joe 20 @ 18% and ends the four earlier tracks at the close of December 31, 2026, as a beta record. On December 8, 2026 Tangent Atlas decided that its public test would run one model, chosen for the comparison a customer understands at once: more return than the fully invested index fund he would otherwise own, at about the same risk. The four tracks end for that reason, not because of their results: at one to two months old their returns are noise. Their rules, state, series and monthly reports stay here, with a final report ([reports/beta-final.md](reports/beta-final.md)); the one-, three- and five-year evaluations their pre-registrations named will not be made. Version 1.4 also moves the ranking to the method of Tangent Atlas's ledger (the vendor's daily file of every US listing, and share counts as they stood on the day, corrected for the vendor's handling of splits), so that the ranking tested here is the one customers' personal indexes use. See [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), sections 1 and 2.
 
 ## What this is not
 

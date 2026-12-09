@@ -1,4 +1,4 @@
-"""The Joe 20 (PREREGISTRATION-JOE20.md): its first ranking from kept answers, the warm-up, the start at the close of
+"""The Joe 20 @ 18% (PREREGISTRATION-JOE20.md): its first ranking from kept answers, the warm-up, the start at the close of
 December 31, 2026, and a quarterly ranking asked of the vendor on its evening. A simulated vendor and market; no network."""
 import csv
 import datetime as dt

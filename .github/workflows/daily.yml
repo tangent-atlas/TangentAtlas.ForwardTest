@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       ARCHIVE_DIR: archive-private          # the beta tiers' ranking archive (to December 31, 2026): licensed, never committed here
-      ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 ranking: licensed, kept in the private repository
+      ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 @ 18% ranking: licensed, kept in the private repository
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,7 +35,7 @@ jobs:
           ARCHIVE_REPOSITORY: ${{ vars.ARCHIVE_REPOSITORY }}
         run: |
           if [ -z "$ARCHIVE_TOKEN" ] || [ -z "$ARCHIVE_REPOSITORY" ]; then
-            echo "::error::ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set: the Joe 20's answers can't be read or kept."
+            echo "::error::ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set: the Joe 20 @ 18%'s answers can't be read or kept."
             exit 1
           fi
           git clone --depth 1 "https://x-access-token:${ARCHIVE_TOKEN}@github.com/${ARCHIVE_REPOSITORY}.git" private

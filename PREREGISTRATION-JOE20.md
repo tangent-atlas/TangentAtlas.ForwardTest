@@ -1,10 +1,10 @@
-# Pre-registration §24: the Joe 20
+# Pre-registration §24: the Joe 20 @ 18%
 
-*Written December 9, 2026. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 20's first close (December 31, 2026). A change to these rules is a new model, published as such.*
+*Written December 9, 2026. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 20 @ 18%'s first close (December 31, 2026). A change to these rules is a new model, published as such.*
 
 ## 1. What is tested, and why this model
 
-The Joe 20 is a personal index of the 20 largest US companies, held at an 18% volatility target, compared with an S&P 500 fund (SPY) held fully invested. It tests one plain claim: **a higher return than SPY, at about SPY's risk.**
+The Joe 20 @ 18% is a personal index of the 20 largest US companies, held at an 18% volatility target (the name gives both settings), compared with an S&P 500 fund (SPY) held fully invested. It tests one plain claim: **a higher return than SPY, at about SPY's risk.**
 
 **When and why it was chosen, stated plainly.** On December 8, 2026 Tangent Atlas decided that its public forward test would run one model, chosen for the comparison a customer understands at once: a constant-volatility personal index against the fully invested index fund he would otherwise own. "Less risk" is abstract; "more return for the same risk" is not. The settings come from a backtest run on December 5, 2026, of the five years to the December 4, 2026 close (exploratory; before tax; cash earning nothing): 20 companies at an 18% target returned 13.5% a year at 17.4% volatility with a worst drop of −24.1%, against SPY's 11.5% at 17.5% and −24.5%. That is one five-year window, in which the largest companies did well; backtests of new strategies usually show more than they later earn. It is why these settings were chosen, not evidence that the claim will hold. This test is that evidence, from prices that did not exist when the rules were written.
 
@@ -26,7 +26,7 @@ The Joe 20 is a personal index of the 20 largest US companies, held at an 18% vo
 - Each close, the target share in stocks is min(1, 18% ÷ the stock holdings' volatility over the last 21 trading days, annualized with 252 days). The rest is cash, earning nothing.
 - If the target differs from the current share in stocks by more than 2 points, every holding is traded to its target (the new share × its weight).
 - Otherwise the share is left where it drifted, and a holding is traded back to its weight only when it is more than 0.5% of the portfolio away from it.
-- 18% is about SPY's own volatility over long periods (17.5% over the five years to December 4, 2026; about 18.5% over 1993–2026). In calm markets the Joe 20 is fully invested; in storms it holds cash.
+- 18% is about SPY's own volatility over long periods (17.5% over the five years to December 4, 2026; about 18.5% over 1993–2026). In calm markets the Joe 20 @ 18% is fully invested; in storms it holds cash.
 
 **Costs and taxes.** The SEC fee on sales (0.21 bp); no commission. As in an IRA: no tax. Cash earns nothing (a customer's reserve could earn a rate; the test leaves it out).
 
@@ -36,7 +36,7 @@ The portfolio arithmetic is the Joe 10's own code (`joe10.Portfolio`), with 20 c
 
 ## 3. The start
 
-- **The first ranking:** December 11, 2026, at its close. It is built from EODHD's answers kept by Tangent Atlas's ledger on the evening of December 11 (every answer the ledger's ranking run received), read from those answers alone. The manifest of the answers the Joe 20's ranking used is hashed (SHA-256) and the hash published in [archive/hashes.csv](archive/hashes.csv) that evening.
+- **The first ranking:** December 11, 2026, at its close. It is built from EODHD's answers kept by Tangent Atlas's ledger on the evening of December 11 (every answer the ledger's ranking run received), read from those answers alone. The manifest of the answers the Joe 20 @ 18%'s ranking used is hashed (SHA-256) and the hash published in [archive/hashes.csv](archive/hashes.csv) that evening.
 - **The first weights:** the rebalance of December 18, 2026, at its close.
 - **The warm-up:** to give the thermostat its 21 days of history, the December 18 weights are held fully invested for the 45 calendar days to December 31, traded back to their weights at each close. The warm-up is not part of the record.
 - **The record starts at 1.0 at the close of December 31, 2026**, with the thermostat's first reading taken at that close. SPY starts at 1.0 at the same close. January 4, 2027 is the first day counted.
@@ -48,15 +48,15 @@ Every quarterly ranking's EODHD answers (the bulk file, the symbol lists, each c
 
 ## 5. Parity with the ledger
 
-The ranking that customers' personal indexes use is computed by Tangent Atlas's ledger (C#); the Joe 20's by this repository (Python). The two are kept separate and proven to give the same ranking from the same answers: `python -m forward.parity` rebuilds every ranking the ledger kept, from the answers the ledger used, and compares rank, company, CIK, trading day and market value to the cent. The results are published in [parity/results.csv](parity/results.csv) (counts and tickers; no prices). The check is run on the December 11, 2026 ranking before this version is released, and again on each quarterly ranking. A difference is explained, fixed in one implementation or the other, and noted in the README before the ranking is used.
+The ranking that customers' personal indexes use is computed by Tangent Atlas's ledger (C#); the Joe 20 @ 18%'s by this repository (Python). The two are kept separate and proven to give the same ranking from the same answers: `python -m forward.parity` rebuilds every ranking the ledger kept, from the answers the ledger used, and compares rank, company, CIK, trading day and market value to the cent. The results are published in [parity/results.csv](parity/results.csv) (counts and tickers; no prices). The check is run on the December 11, 2026 ranking before this version is released, and again on each quarterly ranking. A difference is explained, fixed in one implementation or the other, and noted in the README before the ranking is used.
 
 ## 6. Benchmark and the claim
 
-**SPY, fully invested**, total return from adjusted closes, from 1.0 at the close of December 31, 2026. Reported beside the Joe 20 every month: total and annual return, volatility, worst drop.
+**SPY, fully invested**, total return from adjusted closes, from 1.0 at the close of December 31, 2026. Reported beside the Joe 20 @ 18% every month: total and annual return, volatility, worst drop.
 
 **The claim** ("a higher return than SPY, at about SPY's risk") is evaluated at one, three and five years after the start, before tax. It **holds** at an evaluation when both:
-1. the Joe 20's annual return exceeds SPY's, and
-2. the Joe 20's volatility over the period is no more than 2 points above SPY's.
+1. the Joe 20 @ 18%'s annual return exceeds SPY's, and
+2. the Joe 20 @ 18%'s volatility over the period is no more than 2 points above SPY's.
 
 It **fails** if either does not. Also reported at each evaluation, whether or not the claim holds: the worst drop and the worst 12 months of each, the Sharpe ratio of each (with the 13-week Treasury bill rate), and the return difference's tracking error, so the reader can judge how much of the result is chance. One year is reported, but is too short to judge the claim: a lead of 2 points a year with about 8 to 10 points of tracking error is within chance for many years.
 
@@ -67,19 +67,19 @@ No exclusions are added, no setting is changed and the track is never restarted 
 ## 8. Predictions
 
 **The founder (F24), recorded December 9, 2026:**
-- **F24.1.** Over five-year periods the Joe 20 outperforms SPY fully invested by **1 to 3 points a year**, before tax. The longer the period, the more confident the prediction.
+- **F24.1.** Over five-year periods the Joe 20 @ 18% outperforms SPY fully invested by **1 to 3 points a year**, before tax. The longer the period, the more confident the prediction.
 - **F24.2.** At the three-year evaluation, the lead is also **1 to 3 points a year**.
-- **F24.3.** With the target at 18%, the Joe 20's volatility stays in a tight band around **17%**: between 16% and 18% over the three-year and five-year periods.
-- **F24.4.** Years in which the Joe 20 trails SPY are a minority, about **2 in 10**: at the five-year evaluation, no more than 2 of the calendar years 2027–2031.
-- **F24.5.** The backtests carry into the future: volatile years favour the Joe 20; long, calm rising markets favour SPY. Over several business cycles, time removes the noise and shows the strategy outperforming an index ETF.
+- **F24.3.** With the target at 18%, the Joe 20 @ 18%'s volatility stays in a tight band around **17%**: between 16% and 18% over the three-year and five-year periods.
+- **F24.4.** Years in which the Joe 20 @ 18% trails SPY are a minority, about **2 in 10**: at the five-year evaluation, no more than 2 of the calendar years 2027–2031.
+- **F24.5.** The backtests carry into the future: volatile years favour the Joe 20 @ 18%; long, calm rising markets favour SPY. Over several business cycles, time removes the noise and shows the strategy outperforming an index ETF.
 
 In the founder's words: "We predict that there will be a bad year here and there where we underperform, but on the scale of five year periods, we will outperform the SPY by 1% to 3%."
 
 **Claude:**
-- **Z1.** At three years, the Joe 20's volatility is within 3 points of 18% and no more than 2 points above SPY's (condition 2 holds).
-- **Z2.** At three years, the Joe 20's worst drop is no deeper than SPY's.
-- **Z3.** At three years, the difference in annual return (Joe 20 minus SPY) is between −3 and +4 points. Claude's central estimate is about +1 point a year, half the five-year backtest's +2.0, because a backtest chosen for its result usually overstates what follows. Whether condition 1 holds at three years is close to a coin toss weighted somewhat in the Joe 20's favour; at five years, somewhat more so.
-- **Z4.** In some single years the Joe 20 trails SPY by more than 5 points (concentration in 20 companies); its worst 12 months may at times be deeper than SPY's even when its volatility is lower.
+- **Z1.** At three years, the Joe 20 @ 18%'s volatility is within 3 points of 18% and no more than 2 points above SPY's (condition 2 holds).
+- **Z2.** At three years, the Joe 20 @ 18%'s worst drop is no deeper than SPY's.
+- **Z3.** At three years, the difference in annual return (Joe 20 @ 18% minus SPY) is between −3 and +4 points. Claude's central estimate is about +1 point a year, half the five-year backtest's +2.0, because a backtest chosen for its result usually overstates what follows. Whether condition 1 holds at three years is close to a coin toss weighted somewhat in the Joe 20 @ 18%'s favour; at five years, somewhat more so.
+- **Z4.** In some single years the Joe 20 @ 18% trails SPY by more than 5 points (concentration in 20 companies); its worst 12 months may at times be deeper than SPY's even when its volatility is lower.
 
 ## 9. What this is not
 
