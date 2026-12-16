@@ -38,6 +38,29 @@ def adjusted_on(data: dict[str, dict[dt.date, dict]], day: dt.date) -> dict[str,
     return out
 
 
+def closes_on(data: dict[str, dict[dt.date, dict]], day: dt.date) -> dict[str, float]:
+    """Each listing's closing price on `day`, or its last before it (a listing that didn't trade keeps its price)."""
+    out = {}
+    for code, series in data.items():
+        known = [d for d in series if d <= day]
+        if not known:
+            raise RuntimeError(f"No price for {code} on or before {day}.")
+        out[code] = series[max(known)]["close"]
+    return out
+
+
+def actions(codes, start: dt.date, end: dt.date) -> dict[str, dict[str, dict[dt.date, float]]]:
+    """Each listing's cash dividends (by ex-date) and splits (by effective day) in [start, end]."""
+    return {code: {"dividends": eodhd.dividends(code, start, end), "splits": eodhd.splits(code, start, end)} for code in codes}
+
+
+def actions_on(known: dict[str, dict[str, dict[dt.date, float]]], codes, day: dt.date) -> tuple[dict[str, float], dict[str, float]]:
+    """The dividends and splits of `day` for the listings given."""
+    dividends = {c: known[c]["dividends"][day] for c in codes if c in known and day in known[c]["dividends"]}
+    splits = {c: known[c]["splits"][day] for c in codes if c in known and day in known[c]["splits"]}
+    return dividends, splits
+
+
 def quarter_events(after: dt.date, until: dt.date):
     """Ranking and rebalance dates (second and third Fridays of March, June, September, December) in [after, until)."""
     for year in range(after.year, until.year + 1):

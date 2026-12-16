@@ -5,14 +5,17 @@
     python -m forward.joe20 daily     # bring the track up to the latest close (does nothing before init)
 
 The track starts at 1.0 at the close of December 31, 2026, holding the companies of the December 11, 2026 ranking at the
-weights of the December 18 rebalance. It is compared with SPY fully invested, from 1.0 at the same close.
+weights of the December 18 rebalance. It is an account of $1,000,000 held as a real broker holds it (forward/holdings.py):
+whole shares at the closing price, dividends in cash, splits on the shares held; the track is its value / $1,000,000. It is
+compared with SPY fully invested, from 1.0 at the same close.
 
 The ranking is forward/ranking.py, from EODHD's answers kept for each ranking (forward/answers.py) in ANSWERS_DIR/<day>/:
 the private archive repository, never this one. The December 11, 2026 ranking is built from the answers the ledger kept on
 the evening of December 11 (exported with tools/Export-LedgerAnswers.ps1; the manifest's SHA-256 published in
 archive/hashes.csv). Later rankings ask EODHD on the evening of the ranking day and keep what it answers.
 
-The portfolio's rules are the Joe 10's own code (`joe10.Portfolio`), with 20 companies and an 18% target.
+The portfolio's rules are §20's, in whole shares (`holdings.Portfolio`), with 20 companies and an 18% target. The warm-up
+before the start uses the Joe 10's fractional code (`joe10.Portfolio`) only to give the thermostat its returns.
 State in state/joe20.json, the series in data/joe20.csv, monthly reports in reports/joe20-YYYY-MM.md.
 """
 from __future__ import annotations
@@ -24,7 +27,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import answers, common, joe10, ranking, rules
+from . import answers, common, holdings, joe10, ranking, rules
 
 # The Joe 20 @ 18%'s rules (frozen in PREREGISTRATION-JOE20.md).
 SIZE = 20
@@ -32,6 +35,7 @@ TARGET = 0.18                       # the volatility target
 FIRST_RANKING = dt.date(2026, 12, 11)
 FIRST_REBALANCE = dt.date(2026, 12, 18)
 START = dt.date(2026, 12, 31)       # the track is 1.0 at this close
+START_VALUE = 1_000_000.0           # the account's value at the start: the track is its value / this
 WARM_UP_DAYS = 45                   # calendar days before the start held fully invested, to give the thermostat its history
 LIVE_DAYS = 7                       # a ranking asks EODHD itself only within this many days of its ranking day
 
@@ -103,8 +107,11 @@ def save(state: dict) -> None:
     STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 
-def portfolio_of(state: dict) -> joe10.Portfolio:
+def portfolio_of(state: dict) -> joe10.Portfolio | holdings.Portfolio:
+    """The warm-up's fractional holdings before the start; the account's whole shares from it."""
     p = state["portfolio"]
+    if "shares" in p:
+        return holdings.Portfolio(p["weights"], TARGET, p["shares"], p["cash"], p["sleeve_returns"], p["stocks_after"])
     return joe10.Portfolio(p["weights"], p["units"], p["cash"], p["sleeve_returns"], p["stocks_after"], TARGET)
 
 
@@ -133,16 +140,21 @@ def init(today: dt.date | None = None) -> None:
     advance(state, today)
 
 
-def store_portfolio(state: dict, p: joe10.Portfolio) -> None:
-    state["portfolio"] = {"weights": p.weights, "units": p.units, "cash": p.cash,
-                          "sleeve_returns": p.sleeve_returns, "stocks_after": p.stocks_after}
+def store_portfolio(state: dict, p: joe10.Portfolio | holdings.Portfolio) -> None:
+    held = {"shares": p.shares} if isinstance(p, holdings.Portfolio) else {"units": p.units}
+    state["portfolio"] = {"weights": p.weights, **held, "cash": p.cash, "sleeve_returns": p.sleeve_returns, "stocks_after": p.stocks_after}
+
+
+def held_codes(p: joe10.Portfolio | holdings.Portfolio) -> set[str]:
+    return set(p.weights) | set(p.shares if isinstance(p, holdings.Portfolio) else p.units)
 
 
 def advance(state: dict, today: dt.date | None = None) -> None:
     today = today or dt.date.today()
     p = portfolio_of(state)
     last = dt.date.fromisoformat(state["last_date"])
-    data = common.bars(sorted(set(p.weights) | set(p.units) | {"SPY"}), last - dt.timedelta(days=10), today)
+    data = common.bars(sorted(held_codes(p) | {"SPY"}), last - dt.timedelta(days=10), today)
+    known = common.actions(sorted(held_codes(p)), last - dt.timedelta(days=10), today)
 
     def events(after: dt.date, until: dt.date, priced: dt.date) -> None:
         """The quarter's events dated in [after, until), carried out at `priced`'s close: the ranking at its own day's close
@@ -158,7 +170,9 @@ def advance(state: dict, today: dt.date | None = None) -> None:
                 new = set(state["pending"]["values"]) - set(data)
                 if new:
                     data.update(common.bars(new, dt.date.fromisoformat(state["pending"]["traded"]) - dt.timedelta(days=10), today))
-                p.rebalance(carried(state["pending"], data, priced), common.adjusted_on(data, priced))
+                    known.update(common.actions(sorted(new), priced, today))
+                members = {c: data[c] for c in set(state["pending"]["values"]) | set(p.shares)}
+                p.rebalance(carried(state["pending"], data, priced), common.closes_on(members, priced))
                 state["pending"] = None
             state["done"].append(key)
 
@@ -167,7 +181,7 @@ def advance(state: dict, today: dt.date | None = None) -> None:
         previous = dt.date.fromisoformat(state["last_date"])
         if state["started"] is not None:
             events(previous + dt.timedelta(days=1), day, previous)          # dated on a day with no close: the close before it
-        held = {c: s for c, s in data.items() if c in p.weights or c in p.units or c == "SPY"}
+        held = {c: s for c, s in data.items() if c in held_codes(p) or c == "SPY"}
         adjusted = common.adjusted_on(held, day)
         spy = data["SPY"][day]["adjusted"]
         if state["started"] is None:
@@ -179,20 +193,24 @@ def advance(state: dict, today: dt.date | None = None) -> None:
             if day >= START:
                 if day > START:
                     raise RuntimeError(f"No close on {START}: the Joe 20 @ 18%'s start day must be a trading day.")
-                scale = 1.0 / stocks                                   # the track starts at 1.0
-                p.units = {c: u * scale for c, u in p.units.items()}
-                p.stocks_after = 1.0
-                p.start(adjusted)
-                state["started"], state["joe20"], state["spy"], state["spy_adjusted"] = day.isoformat(), p.value(adjusted), 1.0, spy
+                # The account: $1,000,000 in cash, invested in whole shares at the thermostat's first reading, which the
+                # warm-up's returns give it.
+                p = holdings.Portfolio(dict(p.weights), TARGET, cash=START_VALUE, sleeve_returns=list(p.sleeve_returns))
+                closes = common.closes_on({c: data[c] for c in p.weights}, day)
+                p.start(closes)
+                state["started"], state["joe20"], state["spy"], state["spy_adjusted"] = day.isoformat(), p.value(closes) / START_VALUE, 1.0, spy
         else:
-            p.close(adjusted)
+            closes = common.closes_on({c: data[c] for c in held_codes(p)}, day)
+            dividends, splits = common.actions_on(known, p.shares, day)
+            p.close(closes, dividends, splits)
             events(day, day + dt.timedelta(days=1), day)                       # dated today: at today's close
-            state["joe20"] = p.value(common.adjusted_on({c: data[c] for c in p.units}, day))
+            closes = common.closes_on({c: data[c] for c in held_codes(p)}, day)
+            state["joe20"] = p.value(closes) / START_VALUE
             state["spy"] *= spy / state["spy_adjusted"]
             state["spy_adjusted"] = spy
         state["last_date"] = day.isoformat()
         if state["started"] is not None:
-            share = (state["joe20"] - p.cash) / state["joe20"]
+            share = (state["joe20"] - p.cash / START_VALUE) / state["joe20"]
             rows.append({"date": day.isoformat(), "stock_share": f"{share:.6f}", "joe20": f"{state['joe20']:.8f}",
                          "spy": f"{state['spy']:.8f}"})
     store_portfolio(state, p)

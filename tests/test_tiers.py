@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 
 from forward import common, tiers
-from tests.test_joe10 import FakeMarket
+from tests.test_joe10 import FakeMarket, keep_ranking
 
 
 def setup(tmp_path, monkeypatch, end):
@@ -22,6 +22,7 @@ def setup(tmp_path, monkeypatch, end):
     monkeypatch.setattr(common.eodhd, "listings", listings)
     market.pages = pages
     monkeypatch.setattr(common.eodhd, "company", market.company)
+    keep_ranking(monkeypatch, market)
     monkeypatch.setattr(tiers, "STATE_DIR", tmp_path / "state")
     monkeypatch.setattr(tiers, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(tiers, "REPORTS", tmp_path / "reports")
@@ -60,7 +61,11 @@ def test_each_tier_starts_after_freezing_holds_its_size_and_rebalances_in_decemb
         with tiers.track_path(name).open() as f:
             assert len(f.readlines()) > 25
     assert dt.date(2026, 12, 11) in market.ranked_on
-    assert set(market.pages) == {("NYSE", 0), ("NYSE", 100), ("NASDAQ", 0), ("NASDAQ", 100)}   # read only as far as needed
+    assert set(market.pages) == {("NYSE", 0), ("NYSE", 100), ("NASDAQ", 0), ("NASDAQ", 100)}   # the start's pool only: read as far as needed
+    n = len(market.pages)
+    today.value = dt.date(2027, 1, 20)
+    tiers.daily()
+    assert len(market.pages) == n                  # December's ranking never asked the vendor's screener
     for name in tiers.TIERS:                           # the beta record ends at the close of December 31, 2026
         with tiers.track_path(name).open() as f:
             assert list(csv.DictReader(f))[-1]["date"] == "2026-12-31"
@@ -76,20 +81,19 @@ def test_every_ranking_is_archived_privately_and_its_hash_published_once(tmp_pat
     tiers._candidates.clear()
     tiers.daily()                                  # a second run the same day publishes nothing new
     rows = list(csv.DictReader((tmp_path / "archive" / "hashes.csv").open()))
-    assert [r["ranked"] for r in rows] == ["2026-11-23", "2026-12-11"]
+    assert [r["ranked"] for r in rows] == ["2026-11-23"]       # December's answers are archived by the Joe 20, not here
     for r in rows:
         body = (tmp_path / "private" / r["file"]).read_bytes()
         assert hashlib.sha256(body).hexdigest() == r["sha256"]
         assert int(r["listings"]) == 300
 
 
-def test_rankings_are_archived_even_before_any_tier_starts(tmp_path, monkeypatch):
+def test_the_screener_is_not_asked_for_a_ranking_from_december_11(tmp_path, monkeypatch):
     market, today = setup(tmp_path, monkeypatch, dt.date(2027, 1, 15))
     tiers._save(tiers.ARCHIVE_STATE, {"last_date": "2026-11-24"})
     today.value = dt.date(2026, 12, 14)
     tiers.daily()
-    rows = list(csv.DictReader((tmp_path / "archive" / "hashes.csv").open()))
-    assert [(r["ranked"], r["purpose"]) for r in rows] == [("2026-12-11", "quarterly ranking 2026-12")]
+    assert not market.pages and not (tmp_path / "archive" / "hashes.csv").exists()
 
 
 def test_a_ranking_that_cannot_fill_a_tier_stops_the_run(tmp_path, monkeypatch):

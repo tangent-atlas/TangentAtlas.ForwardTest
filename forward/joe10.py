@@ -152,15 +152,10 @@ def init() -> None:
 
 
 def rank_as_of(day: dt.date) -> dict:
-    pool = eodhd.largest(100)
-    candidates = []
-    for code in pool:
-        c = common.candidate(code, day)
-        if c is not None:
-            candidates.append(c)
-    top = rules.rank(candidates, SIZE, EXCLUDED, set())
-    chosen = {code for code, _ in top}
-    return {"ranked": day.isoformat(), "shares": {c.code: c.shares for c in candidates if c.code in chosen}}
+    """The quarterly ranking: the 10 largest companies by the ranking of forward/ranking.py, read from the answers kept for
+    the day (forward/quarterly.py; amendment of December 15, 2026: it was the vendor's 100 largest listings)."""
+    from . import quarterly
+    return quarterly.shares(day, SIZE)
 
 
 def advance(state: dict) -> None:

@@ -24,7 +24,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import common, eodhd, joe10, rules
+from . import common, eodhd, joe10, quarterly, rules
 
 # The tiers (frozen in PREREGISTRATION-TIERS.md): name -> number of companies.  Every other rule is the Joe 10's.
 TIERS = {"joe25": 25, "joe50": 50, "joe100": 100}
@@ -39,6 +39,8 @@ DATA_DIR = ROOT / "data"
 REPORTS = ROOT / "reports"
 HASHES = ROOT / "archive" / "hashes.csv"
 ARCHIVE_STATE = ROOT / "state" / "archive.json"
+LAST_SCREENED = dt.date(2026, 12, 1)   # rankings before this day were built from the vendor's screener (the tiers' start, November 23);
+                                       # from December 11 the ranking is forward/ranking.py's, its answers archived by the Joe 20
 HASH_FIELDS = ["ranked", "purpose", "file", "sha256", "listings"]
 
 _candidates: dict[dt.date, list[rules.Candidate]] = {}
@@ -156,7 +158,7 @@ def archive_rankings() -> None:
     state = _load(ARCHIVE_STATE) if ARCHIVE_STATE.exists() else {"last_date": today.isoformat()}
     last = dt.date.fromisoformat(state["last_date"])
     for kind, day, quarter in common.quarter_events(last, min(today, joe10.LAST_CLOSE + dt.timedelta(days=1))):
-        if kind == "rank":
+        if kind == "rank" and day < LAST_SCREENED:
             candidates_as_of(day, f"quarterly ranking {quarter}")
     state["last_date"] = today.isoformat()
     _save(ARCHIVE_STATE, state)
@@ -206,7 +208,7 @@ def advance(name: str, state: dict) -> None:
             if key in state["done"]:
                 continue
             if kind == "rank":
-                state["pending"] = ranking(previous, size, f"quarterly ranking {quarter}")
+                state["pending"] = quarterly.shares(previous, size)
             elif state["pending"]:
                 new = set(state["pending"]["shares"]) - set(data)
                 if new:

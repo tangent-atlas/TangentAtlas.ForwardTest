@@ -28,16 +28,3 @@ def test_candidates_are_seasoned_by_their_first_close(monkeypatch):
     got = {c: common.candidate(c, day) for c in ["OLD", "EDGE", "NEW", "GONE"]}
     assert got["OLD"].seasoned and got["EDGE"].seasoned and not got["NEW"].seasoned
     assert got["GONE"] is None
-
-
-def test_the_joe10_ranking_leaves_out_a_young_giant(monkeypatch):
-    day = dt.date(2026, 12, 11)
-    codes = [f"C{i:02d}" for i in range(12)] + ["GIANT"]
-    market = FakeMarket(codes, day, listed={"GIANT": dt.date(2026, 6, 12)})
-    company = market.company
-    market.company = lambda code, on: {**company(code, on), "shares": 1e12 if code == "GIANT" else 1e9}
-    monkeypatch.setattr(common.eodhd, "daily", market.daily)
-    monkeypatch.setattr(common.eodhd, "company", market.company)
-    monkeypatch.setattr(common.eodhd, "largest", lambda limit=100, offset=0: codes)
-    ranked = joe10.rank_as_of(day)
-    assert "GIANT" not in ranked["shares"] and len(ranked["shares"]) == 10

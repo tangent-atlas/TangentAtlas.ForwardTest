@@ -50,6 +50,8 @@ def world(tmp_path, monkeypatch):
     market = FakeMarket(CODES + ["SPY"], dt.date(2027, 4, 30), holidays={dt.date(2026, 11, 26), dt.date(2026, 12, 25), dt.date(2027, 1, 1)})
     vendor = FakeVendor(market)
     monkeypatch.setattr(common.eodhd, "daily", market.daily)
+    monkeypatch.setattr(common.eodhd, "dividends", lambda code, start, end: {})
+    monkeypatch.setattr(common.eodhd, "splits", lambda code, start, end: {})
     monkeypatch.setattr(answers, "fetch", vendor.fetch)
     monkeypatch.setattr(joe20, "STATE", tmp_path / "state" / "joe20.json")
     monkeypatch.setattr(joe20, "TRACK", tmp_path / "data" / "joe20.csv")
@@ -99,6 +101,8 @@ def test_the_joe20_starts_at_the_close_of_december_31_and_ranks_live_in_march(wo
     assert "rank 2027-03" in state["done"] and "rebalance 2027-03" in state["done"]
     assert (tmp / "private" / "answers" / "2027-03-12" / "manifest.tsv").exists()      # March asked of the vendor and kept
     assert len(state["portfolio"]["weights"]) == 20
+    assert all(isinstance(n, int) and n > 0 for n in state["portfolio"]["shares"].values())   # whole shares
+    assert "units" not in state["portfolio"]
     assert len(state["kept"]) <= 300
     assert joe20.report("2027-02") is not None
 

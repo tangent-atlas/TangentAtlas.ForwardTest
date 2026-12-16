@@ -47,6 +47,30 @@ def daily(code: str, start: dt.date, end: dt.date) -> dict[dt.date, dict]:
                                               "volume": float(r.get("volume") or 0)} for r in rows}
 
 
+def dividends(code: str, start: dt.date, end: dt.date) -> dict[dt.date, float]:
+    """Cash dividends per share as paid (not adjusted for later splits), by ex-date."""
+    rows = _get("div/" + symbol(code), **{"from": start.isoformat(), "to": end.isoformat()})
+    out: dict[dt.date, float] = {}
+    for r in rows:
+        amount = r.get("unadjustedValue") or r.get("value")
+        if amount and float(amount) > 0:
+            day = dt.date.fromisoformat(r["date"])
+            out[day] = out.get(day, 0.0) + float(amount)
+    return out
+
+
+def split_ratio(text: str) -> float:
+    """A split as EODHD writes it ("4.000000/1.000000"): the shares held after, per share before."""
+    after, before = (float(part) for part in text.replace(":", "/").split("/"))
+    return after / before
+
+
+def splits(code: str, start: dt.date, end: dt.date) -> dict[dt.date, float]:
+    """Splits, by the day they take effect: the shares held after, per share before."""
+    rows = _get("splits/" + symbol(code), **{"from": start.isoformat(), "to": end.isoformat()})
+    return {dt.date.fromisoformat(r["date"]): split_ratio(r["split"]) for r in rows if r.get("split")}
+
+
 def largest(limit: int = 100, offset: int = 0) -> list[str]:
     """The largest US listings by the vendor's market capitalization: the pool the ranking draws from. The screener returns
     at most 100 rows a request; `offset` pages past them (the Joe 10 uses the first page only)."""

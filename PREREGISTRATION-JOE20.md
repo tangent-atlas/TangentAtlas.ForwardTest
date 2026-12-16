@@ -30,16 +30,16 @@ The Joe 20 @ 18% is a personal index of the 20 largest US companies, held at an 
 
 **Costs and taxes.** The SEC fee on sales (0.21 bp); no commission. As in an IRA: no tax. Cash earns nothing (a customer's reserve could earn a rate; the test leaves it out).
 
-**Execution.** Every trade at the closing price; total return from adjusted closes. The track is an index value (fractional holdings); customers' accounts hold whole shares.
+**Execution, as a real broker trades.** An account of $1,000,000 at the start, held in whole shares: every trade is a whole number of shares at the closing price, the nearest to its target (a tie to the even number), the rule Tangent Atlas's ledger trades customers' accounts by. Brokers that sell fractions of a share charge heavily for them, so the test holds none. Dividends are paid in cash on their ex-date, on the shares held at the close before, and stay in cash until the bands trade them; a split multiplies the shares held, and a fraction left over is paid in cash at the close. The thermostat measures the stock holdings' daily returns, dividends included. The track is the account's value ÷ $1,000,000.
 
-The portfolio arithmetic is the Joe 10's own code (`joe10.Portfolio`), with 20 companies and an 18% target.
+The portfolio arithmetic is [forward/holdings.py](forward/holdings.py), with 20 companies and an 18% target. Tangent Atlas's ledger and its five-year history run the same arithmetic in C#, proven against this file by a parity test.
 
 ## 3. The start
 
 - **The first ranking:** December 11, 2026, at its close. It is built from EODHD's answers kept by Tangent Atlas's ledger on the evening of December 11 (every answer the ledger's ranking run received), read from those answers alone. The manifest of the answers the Joe 20 @ 18%'s ranking used is hashed (SHA-256) and the hash published in [archive/hashes.csv](archive/hashes.csv) that evening.
 - **The first weights:** the rebalance of December 18, 2026, at its close.
-- **The warm-up:** to give the thermostat its 21 days of history, the December 18 weights are held fully invested for the 45 calendar days to December 31, traded back to their weights at each close. The warm-up is not part of the record.
-- **The record starts at 1.0 at the close of December 31, 2026**, with the thermostat's first reading taken at that close. SPY starts at 1.0 at the same close. January 4, 2027 is the first day counted.
+- **The warm-up:** to give the thermostat its 21 days of history, the December 18 weights are held fully invested for the 45 calendar days to December 31, traded back to their weights at each close, in fractions, from adjusted closes. The warm-up only gives the thermostat its returns; it is not part of the record.
+- **The record starts at 1.0 at the close of December 31, 2026**: $1,000,000 in cash, invested in whole shares at the thermostat's first reading, taken at that close. SPY starts at 1.0 at the same close. January 4, 2027 is the first day counted.
 - **From then on:** daily, after each close; each quarterly ranking asks EODHD on the evening of its ranking day, keeps every answer it receives, and publishes the manifest's hash the same day (section 4).
 
 ## 4. The answers kept
@@ -84,3 +84,7 @@ In the founder's words: "We predict that there will be a bad year here and there
 ## 9. What this is not
 
 Hypothetical performance of published rules, before tax, computed from closing prices. It is not an account, not an offer to buy or sell anything, not investment advice, and not a promise or prediction of any customer's result. Any figure from it shown in marketing is labelled as hypothetical forward performance, with its dates.
+
+## 7. Amendment of December 15, 2026: when the first ranking's answers were kept
+
+Section 3 says the first ranking is built from answers "kept by Tangent Atlas's ledger on the evening of December 11". They were not. The ledger's run on December 8 priced the ranking at December 8's closes (a fault found on December 11 and fixed), and the answers of that run were not used. The ledger ran the ranking again on the evening of December 15, 2026 (New York), asking EODHD for every answer afresh, priced at the close of December 11, within the 7 days of the ranking day that section 4 allows; each answer's fetch time is in its store's `index.tsv`. The first ranking is built from those answers alone, and the manifest's SHA-256 is published in [archive/hashes.csv](archive/hashes.csv) on the day `prepare` is run (not on December 11). The first weights (the rebalance of December 18) and the start (the close of December 31) are unchanged. Because the ranking is read from EODHD's answers as they stood on December 15, a later revision by the vendor of a share count or a close cannot change it.

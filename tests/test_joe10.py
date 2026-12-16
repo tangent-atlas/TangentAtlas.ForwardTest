@@ -69,6 +69,16 @@ class FakeMarket:
         return {"name": code, "type": "Common Stock", "country": "US", "exchange": "NYSE", "cik": code, "shares": 1e9}
 
 
+def keep_ranking(monkeypatch, market, shares=1e9):
+    """The quarterly ranking (forward/quarterly.py, read from kept answers) stood in for by the fake market's own order: the
+    largest are the first listed. Records the days ranked."""
+    from forward import quarterly
+    def top(day, size):
+        market.ranked_on.append(day)
+        return {"ranked": day.isoformat(), "shares": {c: shares for c in [c for c in market.series if c != "SPY"][:size]}}
+    monkeypatch.setattr(quarterly, "shares", top)
+
+
 def reference(returns, weights, history):
     """The rules in words: each close, the thermostat's target from the last 21 sleeve returns; if it differs from the stock
     share by more than 2 points, every holding goes to target; otherwise a holding more than 0.5% of the portfolio off its
@@ -139,6 +149,7 @@ def test_the_daily_run_starts_after_freezing_and_rebalances_in_december(tmp_path
     monkeypatch.setattr(common.eodhd, "daily", market.daily)
     monkeypatch.setattr(common.eodhd, "largest", market.largest)
     monkeypatch.setattr(common.eodhd, "company", market.company)
+    keep_ranking(monkeypatch, market)
     monkeypatch.setattr(joe10, "STATE", tmp_path / "joe10.json")
     monkeypatch.setattr(joe10, "TRACK", tmp_path / "joe10.csv")
     monkeypatch.setattr(joe10, "REPORTS", tmp_path / "reports")

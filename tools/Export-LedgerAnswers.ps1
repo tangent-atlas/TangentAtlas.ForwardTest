@@ -48,10 +48,10 @@ $sha = [System.Security.Cryptography.SHA256]::Create()
 
 function Get-Hex([byte[]]$bytes) { -join ($bytes | ForEach-Object { $_.ToString('x2') }) }
 
-$connection = New-Object System.Data.SqlClient.SqlConnection($Connection)
-$connection.Open()
+$database = New-Object System.Data.SqlClient.SqlConnection($Connection)
+$database.Open()
 try {
-    $command = $connection.CreateCommand()
+    $command = $database.CreateCommand()
     $command.CommandTimeout = 600
     $command.CommandText = @'
 SELECT Request, FetchedAt, Body
@@ -79,7 +79,7 @@ WHERE Newest = 1;
     finally { $reader.Close() }
     [System.IO.File]::WriteAllText((Join-Path $Folder 'index.tsv'), $index.ToString(), $utf8)
 
-    $command = $connection.CreateCommand()
+    $command = $database.CreateCommand()
     $command.CommandText = "SELECT RankingDay, TradingDay, [Rank], Code, Cik, [Name], Exchange, MarketValue FROM market.Ranking WHERE IndexCode = N'TA500' ORDER BY RankingDay, [Rank];"
     $rows = New-Object System.Text.StringBuilder
     [void]$rows.Append("RankingDay,TradingDay,Rank,Code,Cik,Name,Exchange,MarketValue`n")
@@ -98,6 +98,6 @@ WHERE Newest = 1;
     finally { $reader.Close() }
     [System.IO.File]::WriteAllText((Join-Path $Folder 'rankings.csv'), $rows.ToString(), $utf8)
 }
-finally { $connection.Close() }
+finally { $database.Close() }
 
 Write-Host "Exported $count answers and $ranked ranking rows to $Folder."

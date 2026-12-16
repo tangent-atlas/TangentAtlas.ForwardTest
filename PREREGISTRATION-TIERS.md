@@ -64,3 +64,9 @@ As the Joe 10's: SPY fully invested, and SPY plus cash at each tier's own volati
 ## 8. What this is not
 
 Hypothetical performance of published rules, before tax, computed from closing prices: not an account, not an offer, not advice. Any figure shown in marketing is labelled as hypothetical forward performance, and its presentation is reviewed by counsel.
+
+## 8. Amendment of December 15, 2026 (version 1.5): the quarterly ranking is the ledger's method, not the vendor's screener
+
+Adopted before the December 18, 2026 rebalance, the only rebalance it affects; the record to date is unchanged, and the tiers still end at the close of December 31, 2026. The reasons and the Joe 10's identical change are in PREREGISTRATION-JOE10.md, section 7.
+
+**The change.** The ranking of December 11, 2026 is the ranking of the Joe 20 @ 18% (PREREGISTRATION-JOE20.md, section 2; [forward/ranking.py](forward/ranking.py)), from the answers kept for that day, taking the 25, 50 and 100 largest companies of its pool (the 1,000 listings most traded by value among those that may be common stock on the NYSE or Nasdaq, with the eligibility rules of section 2: head office, no depositary receipts, 12 months of trading, share classes of one company counted once). The pool was "the 300 largest NYSE and Nasdaq companies that pass the rules, in the order of the vendor's market capitalization" (section 2); EODHD's market-capitalization screener, which that order came from, is not on the plan (HTTP 403), and the order was never meant to decide the pool. The ranking archive of section 3 is kept by the answers archive described in PREREGISTRATION-JOE20.md, section 4: for the ranking of December 11 its manifest's hash replaces the ranking file's.
