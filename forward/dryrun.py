@@ -1,4 +1,4 @@
-"""The dry run: the Joe 20 @ 18% and the Joe 100 Quality @ 20% run by their own code from the close of December 16 to the close
+"""The dry run: the Joe 20 @ 18% and the Joe 100 Quality @ 18% run by their own code from the close of December 16 to the close
 of December 30, 2026, to find faults before the record starts. **Not part of the record.**
 
     python -m forward.dryrun daily      # start both (the first time) and bring them up to the latest close, to December 30

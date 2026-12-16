@@ -1,5 +1,5 @@
-"""The Joe 100 Quality @ 20%: the 100 most profitable of the 200 largest US companies, cap-weighted, Constant Weight, held at
-a 20% volatility target (PREREGISTRATION-JOE100Q.md).
+"""The Joe 100 Quality @ 18%: the 100 most profitable of the 200 largest US companies, cap-weighted, Constant Weight, held at
+an 18% volatility target (PREREGISTRATION-JOE100Q.md).
 
     python -m forward.joe100q init      # once, after the close of December 18, 2026: the first ranking and the warm-up
     python -m forward.joe100q daily     # bring the track up to the latest close (does nothing before init)
@@ -25,10 +25,10 @@ from pathlib import Path
 
 from . import answers, common, holdings, joe10, quality, ranking, rules, sec
 
-# The Joe 100 Quality @ 20%'s rules (frozen in PREREGISTRATION-JOE100Q.md).
-MODEL = "Joe 100 Quality @ 20%"
+# The Joe 100 Quality @ 18%'s rules (frozen in PREREGISTRATION-JOE100Q.md).
+MODEL = "Joe 100 Quality @ 18%"
 SIZE = quality.SIZE
-TARGET = 0.20                       # the volatility target
+TARGET = 0.18                       # the volatility target
 FIRST_RANKING = dt.date(2026, 12, 11)
 FIRST_REBALANCE = dt.date(2026, 12, 18)
 START = dt.date(2026, 12, 31)       # the track is 1.0 at this close

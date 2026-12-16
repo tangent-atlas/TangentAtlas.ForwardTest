@@ -44,7 +44,7 @@ jobs:
         id: run
         env:
           EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}      # the SEC's required name and contact, for the Joe 100 Quality @ 20%
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}      # the SEC's required name and contact, for the Joe 100 Quality @ 18%
           COMMAND: ${{ github.event.inputs.command || 'daily' }}
         run: |
           case "$COMMAND" in

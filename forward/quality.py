@@ -1,4 +1,4 @@
-"""The quality ranking of the Joe 100 Quality @ 20% (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest
+"""The quality ranking of the Joe 100 Quality @ 18% (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest
 US companies, by the SEC filings each had made by the ranking day.
 
 It is the rule of the December 13, 2026 study (BackTest tag archive/sharpe-products, research/sharpe/profit_vs_cap.py,
