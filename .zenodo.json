@@ -1,7 +1,7 @@
 {
-  "title": "The Joe 20 Size @ 18% forward test",
+  "title": "The Joe 20 Size @ 18% and Joe 100 Quality @ 18% forward test",
   "upload_type": "dataset",
-  "description": "A pre-registered, daily-updated forward test of the Joe 20 Size @ 18%, Tangent Atlas's personal index: the 20 largest US companies by full market value, Constant Weight, with its cash reset daily to hold an 18% volatility target, against SPY fully invested. It tests one claim: a higher return than SPY at about SPY's risk. The rules and predictions are frozen before the first close (December 31, 2026); each monthly version adds results only. Earlier versions ran the Joe 10, Joe 25, Joe 50 and Joe 100 (November-December 2026, a beta record ended with a final report) and froze a test of the Ken 11, withdrawn before its first close. Hypothetical performance; not investment advice.",
+  "description": "A pre-registered, daily-updated forward test of two of Tangent Atlas's personal indexes, from the close of December 31, 2026, each against SPY fully invested: the Joe 20 Size @ 18% (the 20 largest US companies by full market value, Constant Weight, with its cash reset daily to hold an 18% volatility target; claim: a higher return than SPY at about SPY's risk) and the Joe 100 Quality @ 18% (the 100 most profitable of the 200 largest, by SEC filings made by each ranking day, weighted by market value, at the same 18% target; claim: a better Sharpe ratio than SPY at no more than SPY's risk). The rules and predictions are frozen before the first close; each monthly version adds results only. Earlier versions ran the Joe 10 Size, Joe 25 Size, Joe 50 Size and Joe 100 Size (November-December 2026, a beta record ended with a final report) and froze a test of the Ken 11, withdrawn before its first close. Hypothetical performance; not investment advice.",
   "creators": [
     {
       "name": "Tangent Atlas"
