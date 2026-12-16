@@ -28,6 +28,8 @@ These are backtests of a model chosen for its result, over one period, and backt
 
 **Schedule, the thermostat, costs, execution.** Exactly those of PREREGISTRATION-JOE20.md section 2, with the target at **18%**: each close the target share in stocks is min(1, 18% ÷ the stock holdings' volatility over the last 21 trading days, annualized with 252 days); the 2-point and 0.5% bands; the SEC fee on sales, no commission, no tax, cash earning nothing; $1,000,000 at the start in whole shares at the closing price, dividends in cash, splits on the shares held. The code is [forward/joe100q.py](forward/joe100q.py) and [forward/holdings.py](forward/holdings.py).
 
+**Where it is traded.** As the Joe 20 Size @ 18%, by PREREGISTRATION-JOE20.md section 12: an account of its own at Tangent Atlas's Play Money Brokerage, traded by Tangent Atlas's ledger with market-on-close orders sized from EODHD's delayed prices and filled at EODHD's official close; the record is that account's value at each official close; a missed day is not traded and is listed; this repository checks every day's trades against the rules.
+
 ## 3. The start
 
 - **The first ranking:** December 11, 2026, at its close: the market-value ranking from the EODHD answers kept for the Joe 20 Size @ 18% (PREREGISTRATION-JOE20.md section 10), and the SEC's company facts asked when the model is initialized (after the close of December 18) and kept. Only facts filed by December 11 are used, so when they were asked does not change the ranking.
@@ -69,7 +71,7 @@ As PREREGISTRATION-JOE20.md section 7: no exclusions added, no setting changed, 
 
 ## 9. What this is not
 
-Hypothetical performance of published rules, before tax, computed from closing prices. It is not an account, not an offer to buy or sell anything, not investment advice, and not a promise or prediction of any customer's result. Any figure from it shown in marketing is labelled as hypothetical forward performance, with its dates.
+Hypothetical performance of published rules, before tax, traded in a simulated account that holds no real money and filled at official closing prices. It is not a real account, not an offer to buy or sell anything, not investment advice, and not a promise or prediction of any customer's result. Any figure from it shown in marketing is labelled as hypothetical forward performance, with its dates.
 
 ## 10. Before the freeze (to be removed from the frozen text)
 
@@ -86,3 +88,5 @@ Hypothetical performance of published rules, before tax, computed from closing p
   From March 19, 2012 to November 4, 2026, the quality portfolio at 20% returned 15.7% a year at 14.2% volatility (Sharpe 0.98, worst drop −22.7%), against SPY's 14.3% at 16.6% (0.79, −33.7%); at 18%, 15.4% at 13.7% (0.99). In block-bootstrap resamples (5,000, in three-month blocks) the 18% target's Sharpe ratio was ahead of 20%'s in 80 to 83%, and ahead of SPY's in 98%. The 50 most profitable of the 100 largest at 18% had a Sharpe ratio of 0.99 (2016) and 0.96 (2012); of the 200 largest, 0.93 and 0.87.
 - The first ranking's 100 companies and the count of financials ranked by return on assets, from the dry run.
 - The founder's predictions (F25).
+- The delay of EODHD's delayed prices while the market is open, measured on a trading day; if it is more than 20 minutes, the cutoff and the stop of PREREGISTRATION-JOE20.md section 12 are set again before the freeze.
+- The dry run at the Play Money Brokerage (December 21 to 30), and its daily checks.
