@@ -8,7 +8,7 @@ The Joe 100 Quality @ 20% is a personal index of the **100 most profitable of th
 
 **When and why it was chosen, stated plainly.** On December 13, 2026 the founder asked whether a ranking other than market value would give a better risk-adjusted result. A backtest that day (exploratory; before tax; cash earning nothing; the S&P 500's members as the pool) compared the Joe 100 ranked by market value with the Joe 100 ranked by gross profitability (Novy-Marx, 2013), both at 18%. The most profitable 100 of the 200 largest, with financials ranked by return on assets, returned about 15.0% a year from March 2012 to November 2026 at a Sharpe ratio of about 0.95, against 14.1% and 0.89 for market value and 14.6% and 0.81 for SPY; it beat market value in about 60% of one-year periods, 95% of five-year periods and every ten-year period. The same study found two data faults (34 market holidays in the price file from May 2022, and a June 2026 rebalance on a holiday that held nothing for a quarter); a corrected rerun is recorded in section 10 before this is frozen. On December 16 the founder chose the model for the public test, at 20% rather than 18%, so that its risk would come closer to SPY's: at 18% the quality portfolio realized only about 14% volatility.
 
-**20% was not the setting backtested first, and is stated as such.** On corrected data (section 10), the quality portfolio at 20% returned 17.8% a year from November 7, 2016 to June 18, 2026 at 15.2% volatility, against SPY's 16.1% at 18.2%, and was 95% in stocks on average. A target that would match SPY's volatility is about 59% to 67%, at which the thermostat almost never acts. The thermostat never borrows, so a target above the portfolio's own volatility leaves it fully invested: at 20% it is a portfolio that is nearly always fully invested and moves to cash only in storms. Its volatility is expected to stay below SPY's, not to match it; the claim below is written for that.
+**20% was not the setting backtested first, and is stated as such.** On corrected data (section 10), the quality portfolio at 20% returned 17.7% a year from November 7, 2016 to October 23, 2026 at 15.1% volatility, against SPY's 15.7% at 18.0%, and was 95% in stocks on average. A target that would match SPY's volatility is about 59% to 67%, at which the thermostat almost never acts. The thermostat never borrows, so a target above the portfolio's own volatility leaves it fully invested: at 20% it is a portfolio that is nearly always fully invested and moves to cash only in storms. Its volatility is expected to stay below SPY's, not to match it; the claim below is written for that.
 
 These are backtests of a model chosen for its result, over one period, and backtests of new strategies usually show more than they later earn. They are why this model was chosen, not evidence that the claim will hold. This test is that evidence.
 
@@ -73,17 +73,16 @@ Hypothetical performance of published rules, before tax, computed from closing p
 
 ## 10. Before the freeze (to be removed from the frozen text)
 
-- The corrected backtest (December 16, 2026; BackTest branch claude/project-thread-8xxljb, commit ad9e8e9: prices kept only on days SPY closed, which removes 34 market holidays and moves the June 2026 rebalance to June 18). The quality lines are recomputed from the December 13 study's daily returns with those rows removed, to June 18, 2026; no trading costs or fees; cash earning nothing:
+- The corrected backtest (December 16, 2026; BackTest branch claude/project-thread-8xxljb, commit ad9e8e9: prices kept only on days SPY closed, which removes 34 market holidays and moves the June 2026 rebalance to June 18), run afresh from the SEC's filings; no trading costs or fees; cash earning nothing:
 
-  | Nov 7, 2016 to Jun 18, 2026 | Joe 20 @ 18% | Quality @ 18% | Quality @ 20% | SPY |
+  | Nov 7, 2016 to Oct 23, 2026 | Joe 20 @ 18% | Quality @ 18% | Quality @ 20% | SPY |
   |---|---|---|---|---|
-  | Annual return | 19.4% | 17.4% | 17.8% | 16.1% |
-  | Volatility | 15.9% | 14.5% | 15.2% | 18.2% |
-  | Sharpe ratio | 1.05 | 1.01 | 1.00 | 0.78 |
+  | Annual return | 19.0% | 17.4% | 17.7% | 15.7% |
+  | Volatility | 15.9% | 14.4% | 15.1% | 18.0% |
+  | Sharpe ratio | 1.02 | 1.01 | 1.00 | 0.77 |
   | Worst drop | −23.7% | −21.7% | −22.7% | −33.7% |
-  | Worst calendar year | −20.8% | −16.8% | −17.4% | −18.2% |
   | Average share in stocks | 89% | 93% | 95% | 100% |
 
-  From March 19, 2012 to June 18, 2026, the quality portfolio at 20% returned 15.7% a year at 14.3% volatility (Sharpe 0.98, worst drop −22.7%), against SPY's 14.5% at 16.7% (0.79, −33.7%). The quality run through November 2026 is to follow.
+  From March 19, 2012 to November 4, 2026, the quality portfolio at 20% returned 15.7% a year at 14.2% volatility (Sharpe 0.98, worst drop −22.7%), against SPY's 14.3% at 16.6% (0.79, −33.7%); at 18%, 15.4% at 13.7% (0.99). In block-bootstrap resamples the 18% target's Sharpe ratio was ahead of 20%'s in 80 to 83%: 20% is chosen for somewhat more return and risk nearer SPY's, not for a better Sharpe ratio.
 - The first ranking's 100 companies and the count of financials ranked by return on assets, from the dry run.
 - The founder's predictions (F25).
