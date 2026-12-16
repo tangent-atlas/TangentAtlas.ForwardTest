@@ -28,7 +28,7 @@ from . import common, eodhd, joe10, quarterly, rules
 
 # The tiers (frozen in PREREGISTRATION-TIERS.md): name -> number of companies.  Every other rule is the Joe 10's.
 TIERS = {"joe25": 25, "joe50": 50, "joe100": 100}
-LABELS = {"joe25": "Joe 25", "joe50": "Joe 50", "joe100": "Joe 100"}
+LABELS = {"joe25": "Joe 25 Size", "joe50": "Joe 50 Size", "joe100": "Joe 100 Size"}
 POOL = 300                    # eligible companies the ranking draws from: the largest on EXCHANGES that the rules accept
 EXCHANGES = ("NYSE", "NASDAQ")
 BACKFILL_DAYS = 45            # calendar days held fully invested before the start, to give the thermostat its 21 returns

@@ -51,9 +51,11 @@ class Store:
     """One ranking's answers. `live` lets it ask the vendor for an answer it doesn't hold (and keep it); otherwise a missing
     answer stops the run, so a ranking rebuilt later can never quietly use what the vendor says later."""
 
-    def __init__(self, folder: Path, live: bool = False):
+    def __init__(self, folder: Path, live: bool = False, fetcher=None, cost=None):
         self.folder = Path(folder)
         self.live = live
+        self.fetcher = fetcher      # another source's fetch (forward/sec.py); EODHD's by default
+        self.cost = cost            # API calls counted for a request's path; EODHD's counts by default
         self._lock = threading.Lock()
         self._index: dict[str, tuple[str, str]] = {}
         self.used: set[str] = set()   # requests read in this run
@@ -80,10 +82,10 @@ class Store:
             return parse(self.body(request))
         if not self.live:
             raise MissingAnswer(f"The store {self.folder} has no answer for {request}.")
-        body = fetch(path, query)
+        body = (self.fetcher or fetch)(path, query)
         with self._lock:
             self.asked += 1
-            self.calls += {"fundamentals": 10, "eod-bulk-last-day": 100}.get(path.split("/")[0], 1)
+            self.calls += self.cost(path) if self.cost else {"fundamentals": 10, "eod-bulk-last-day": 100}.get(path.split("/")[0], 1)
             self.folder.mkdir(parents=True, exist_ok=True)
             name = file_name(request)
             (self.folder / name).write_bytes(gzip.compress(body, mtime=0))

@@ -38,7 +38,7 @@ def test_the_final_report_waits_for_every_track_and_is_written_once(tmp_path, mo
         beta.state_path(name).write_text(json.dumps({"last_date": "2026-12-31"}))
     path = beta.final()
     text = path.read_text()
-    for label in ("Joe 10", "Joe 25", "Joe 50", "Joe 100"):
+    for label in ("Joe 10 Size", "Joe 25 Size", "Joe 50 Size", "Joe 100 Size"):
         assert f"| {label} |" in text
     assert "will not be made" in text and "PREREGISTRATION-JOE20.md" in text
     assert (tmp_path / "reports" / "joe10-2026-12.md").exists() and (tmp_path / "reports" / "joe100-2026-12.md").exists()

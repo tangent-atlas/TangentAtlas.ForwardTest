@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "daily; or init-joe20 (once, after the close of December 18, 2026)"
+        description: "daily; or init-joe20 / init-joe100q (once each, after the close of December 18, 2026)"
         default: daily
         required: true
 
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       ARCHIVE_DIR: archive-private          # the beta tiers' ranking archive (to December 31, 2026): licensed, never committed here
-      ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 @ 18% ranking: licensed, kept in the private repository
+      ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 Size @ 18% ranking: licensed, kept in the private repository
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,7 +35,7 @@ jobs:
           ARCHIVE_REPOSITORY: ${{ vars.ARCHIVE_REPOSITORY }}
         run: |
           if [ -z "$ARCHIVE_TOKEN" ] || [ -z "$ARCHIVE_REPOSITORY" ]; then
-            echo "::error::ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set: the Joe 20 @ 18%'s answers can't be read or kept."
+            echo "::error::ARCHIVE_TOKEN or ARCHIVE_REPOSITORY is not set: the Joe 20 Size @ 18%'s answers can't be read or kept."
             exit 1
           fi
           git clone --depth 1 "https://x-access-token:${ARCHIVE_TOKEN}@github.com/${ARCHIVE_REPOSITORY}.git" private
@@ -44,13 +44,24 @@ jobs:
         id: run
         env:
           EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}      # the SEC's required name and contact, for the Joe 100 Quality @ 18%
           COMMAND: ${{ github.event.inputs.command || 'daily' }}
         run: |
           case "$COMMAND" in
             init-joe20) python -m forward.joe20 init ;;
-            daily) python -m forward.joe10 daily && python -m forward.tiers daily && python -m forward.beta final && python -m forward.joe20 daily ;;
+            init-joe100q) python -m forward.joe100q init ;;
+            daily) python -m forward.joe10 daily && python -m forward.tiers daily && python -m forward.beta final && python -m forward.joe20 daily && python -m forward.joe100q daily ;;
             *) echo "Unknown command: $COMMAND" && exit 1 ;;
           esac
+      - name: Dry run of both models, to December 30, 2026 (not part of the record; kept in the private repository)
+        if: (github.event.inputs.command || 'daily') == 'daily'
+        continue-on-error: true
+        env:
+          EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DRYRUN_DIR: private/dryrun
+        run: |
+          python -m forward.dryrun daily | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep new answers and archive files in the private repository
         run: |
           shopt -s nullglob
@@ -84,7 +95,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MONTH: ${{ steps.run.outputs.month }}
         run: |
-          gh release create "v$MONTH" --title "Results through $MONTH" --notes-file "${{ steps.run.outputs.report }}"
+          cat "${{ steps.run.outputs.report }}" > notes.md
+          [ -n "${{ steps.run.outputs.report_joe100q }}" ] && { echo; cat "${{ steps.run.outputs.report_joe100q }}"; } >> notes.md
+          gh release create "v$MONTH" --title "Results through $MONTH" --notes-file notes.md
       - name: The beta record's final release
         if: steps.run.outputs.beta_report != ''
         env:
