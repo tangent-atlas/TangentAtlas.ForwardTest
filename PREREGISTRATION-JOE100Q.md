@@ -4,7 +4,7 @@
 
 ## 1. What is tested, and why this model
 
-The Joe 100 Quality @ 18% is a personal index of the **100 most profitable of the 200 largest US companies**, weighted by market value, held at an **18% volatility target**, the Joe 20 @ 18%'s, compared with an S&P 500 fund (SPY) held fully invested. It runs beside the Joe 20 @ 18% (PREREGISTRATION-JOE20.md), on the same days, by the same portfolio arithmetic; only the ranking and the size differ. Together the two test whether a constant-volatility personal index beats the index fund a customer would otherwise own, ranked two ways: by size, and by quality.
+The Joe 100 Quality @ 18% is a personal index of the **100 most profitable of the 200 largest US companies**, weighted by market value, held at an **18% volatility target**, the Joe 20 Size @ 18%'s, compared with an S&P 500 fund (SPY) held fully invested. It runs beside the Joe 20 Size @ 18% (PREREGISTRATION-JOE20.md), on the same days, by the same portfolio arithmetic; only the ranking and the size differ. Together the two test whether a constant-volatility personal index beats the index fund a customer would otherwise own, ranked two ways: by size, and by quality.
 
 **When and why it was chosen, stated plainly.** On December 13, 2026 the founder asked whether a ranking other than market value would give a better risk-adjusted result. A backtest that day (exploratory; before tax; cash earning nothing; the S&P 500's members as the pool) compared the Joe 100 ranked by market value with the Joe 100 ranked by gross profitability (Novy-Marx, 2013), both at 18%. The most profitable 100 of the 200 largest, with financials ranked by return on assets, returned about 15.0% a year from March 2012 to November 2026 at a Sharpe ratio of about 0.95, against 14.1% and 0.89 for market value and 14.6% and 0.81 for SPY; it beat market value in about 60% of one-year periods, 95% of five-year periods and every ten-year period. The same study found two data faults (34 market holidays in the price file from May 2022, and a June 2026 rebalance on a holiday that held nothing for a quarter); a corrected rerun is recorded in section 10 before this is frozen. On December 16 the founder chose the model for the public test. A 20% target was considered, to bring its risk nearer SPY's, and set aside the same day: on corrected data it added about 0.3 points a year, left the portfolio 95% in stocks on average, and did not raise the Sharpe ratio (section 10). The thermostat never borrows, so no target brings this portfolio to SPY's volatility; it is expected to stay below it, and the claim below is written for that.
 
@@ -24,14 +24,14 @@ These are backtests of a model chosen for its result, over one period, and backt
 
 **The rank.** Each company's percentile within its own group (gross profitability, or return on assets), so the two measures need not be comparable; most profitable first; ties by the measure itself, then by market value. **Size:** the first 100. No buffer. No exclusions.
 
-**Weights.** Market value, as the Joe 20 @ 18%: at each rebalance the target weights are each company's market value at the ranking close carried to the rebalance close by its total return; Constant Weight between rebalances, subject to the bands.
+**Weights.** Market value, as the Joe 20 Size @ 18%: at each rebalance the target weights are each company's market value at the ranking close carried to the rebalance close by its total return; Constant Weight between rebalances, subject to the bands.
 
 **Schedule, the thermostat, costs, execution.** Exactly those of PREREGISTRATION-JOE20.md section 2, with the target at **18%**: each close the target share in stocks is min(1, 18% ÷ the stock holdings' volatility over the last 21 trading days, annualized with 252 days); the 2-point and 0.5% bands; the SEC fee on sales, no commission, no tax, cash earning nothing; $1,000,000 at the start in whole shares at the closing price, dividends in cash, splits on the shares held. The code is [forward/joe100q.py](forward/joe100q.py) and [forward/holdings.py](forward/holdings.py).
 
 ## 3. The start
 
-- **The first ranking:** December 11, 2026, at its close: the market-value ranking from the EODHD answers kept for the Joe 20 @ 18% (PREREGISTRATION-JOE20.md section 10), and the SEC's company facts asked when the model is initialized (after the close of December 18) and kept. Only facts filed by December 11 are used, so when they were asked does not change the ranking.
-- **The first weights:** the rebalance of December 18, 2026, at its close. **The warm-up:** as the Joe 20 @ 18%'s, 45 calendar days, not part of the record.
+- **The first ranking:** December 11, 2026, at its close: the market-value ranking from the EODHD answers kept for the Joe 20 Size @ 18% (PREREGISTRATION-JOE20.md section 10), and the SEC's company facts asked when the model is initialized (after the close of December 18) and kept. Only facts filed by December 11 are used, so when they were asked does not change the ranking.
+- **The first weights:** the rebalance of December 18, 2026, at its close. **The warm-up:** as the Joe 20 Size @ 18%'s, 45 calendar days, not part of the record.
 - **The record starts at 1.0 at the close of December 31, 2026**, beside SPY at 1.0. January 4, 2027 is the first day counted.
 
 ## 4. The answers kept
@@ -75,7 +75,7 @@ Hypothetical performance of published rules, before tax, computed from closing p
 
 - The corrected backtest (December 16, 2026; BackTest branch claude/project-thread-8xxljb, commit ad9e8e9: prices kept only on days SPY closed, which removes 34 market holidays and moves the June 2026 rebalance to June 18), run afresh from the SEC's filings; no trading costs or fees; cash earning nothing:
 
-  | Nov 7, 2016 to Oct 23, 2026 | Joe 20 @ 18% | Quality @ 18% | Quality @ 20% | SPY |
+  | Nov 7, 2016 to Oct 23, 2026 | Joe 20 Size @ 18% | Quality @ 18% | Quality @ 20% | SPY |
   |---|---|---|---|---|
   | Annual return | 19.0% | 17.4% | 17.7% | 15.7% |
   | Volatility | 15.9% | 14.4% | 15.1% | 18.0% |

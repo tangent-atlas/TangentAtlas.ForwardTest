@@ -4,8 +4,8 @@ an 18% volatility target (PREREGISTRATION-JOE100Q.md).
     python -m forward.joe100q init      # once, after the close of December 18, 2026: the first ranking and the warm-up
     python -m forward.joe100q daily     # bring the track up to the latest close (does nothing before init)
 
-It runs beside the Joe 20 @ 18% (forward/joe20.py) by the same arithmetic and on the same days; only the ranking and the two
-settings differ. Each quarter the market-value ranking (forward/ranking.py, from the EODHD answers the Joe 20 @ 18% keeps for
+It runs beside the Joe 20 Size @ 18% (forward/joe20.py) by the same arithmetic and on the same days; only the ranking and the two
+settings differ. Each quarter the market-value ranking (forward/ranking.py, from the EODHD answers the Joe 20 Size @ 18% keeps for
 the same day) gives the 200 largest companies; forward/quality.py ranks them by profitability from the SEC's company facts,
 filed by the ranking day, and the first 100 are held at the weights of their market values. The SEC's answers are kept beside
 EODHD's, in ANSWERS_DIR/<day>-sec/, and the manifest's SHA-256 is published in archive/hashes.csv.
@@ -54,7 +54,7 @@ def sec_dir(day: dt.date) -> Path:
 
 def rank_on(day: dt.date, also_examine: list[str], today: dt.date | None = None) -> dict:
     """The quarterly ranking at `day`'s close: the market-value ranking from the EODHD answers kept for the day (asked of
-    EODHD within LIVE_DAYS of it, as the Joe 20 @ 18% asks), then the 100 most profitable of its 200 largest by the SEC's
+    EODHD within LIVE_DAYS of it, as the Joe 20 Size @ 18% asks), then the 100 most profitable of its 200 largest by the SEC's
     company facts filed by the day. The SEC is asked for what its store doesn't hold until the store's manifest is published;
     from then on the store alone is read."""
     today = today or dt.date.today()
@@ -252,7 +252,7 @@ def daily() -> None:
         out = os.environ.get("GITHUB_OUTPUT")
         if path and out:
             with open(out, "a") as f:
-                f.write(f"report_joe100q={os.path.relpath(path, ROOT)}\n")      # beside the Joe 20 @ 18%'s report, in its release
+                f.write(f"report_joe100q={os.path.relpath(path, ROOT)}\n")      # beside the Joe 20 Size @ 18%'s report, in its release
 
 
 if __name__ == "__main__":
