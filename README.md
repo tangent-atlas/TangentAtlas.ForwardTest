@@ -8,6 +8,8 @@ A public, dated record of how the **Joe 20 @ 18%** performs from December 31, 20
 - **The answers kept:** every quarterly ranking's data from the vendor (EODHD) is kept privately, because it holds licensed prices; the SHA-256 of each ranking's manifest is published the same day in [archive/hashes.csv](archive/hashes.csv), so the ranking can later be rebuilt exactly and shown to have had no look-ahead.
 - **Parity with the ledger:** the ranking here and the one in Tangent Atlas's ledger are two independent implementations of the same rules, checked against each other on the same data: [parity/results.csv](parity/results.csv).
 
+**Beside it, the Joe 100 Quality @ 20%** ([PREREGISTRATION-JOE100Q.md](PREREGISTRATION-JOE100Q.md)): the 100 most profitable of the 200 largest US companies (gross profit or, for banks and insurers, net income, to total assets, from SEC filings made by each ranking day), weighted by market value, at a 20% volatility target; the same days, the same arithmetic and the same start, against the same SPY. Its track is [data/joe100q.csv](data/joe100q.csv); it tests a better return for its risk than SPY's, at no more than SPY's risk.
+
 In short, the Joe 20 @ 18% holds the 20 largest US companies by full market value, weighted by size at each quarterly rebalance and traded back to those weights every day (Constant Weight). Its cash is set every day so its volatility stays at 18%, about SPY's own over long periods: fully invested in calm markets, partly in cash in storms.
 
 ## Check it yourself
@@ -35,3 +37,7 @@ Hypothetical performance of published rules, before taxes, computed from closing
 ## Licence
 
 Apache License 2.0. Prices come from EODHD and are used under its licence; they are not redistributed here.
+
+## The dry run (not part of the record)
+
+From the close of December 16 to the close of December 30, 2026, both models are also run daily by their own code, started early and kept in the private repository ([forward/dryrun.py](forward/dryrun.py)), to find faults before the record starts. Its results are not published as results and are not part of either track.

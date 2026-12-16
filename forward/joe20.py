@@ -235,13 +235,13 @@ def report(month: str) -> Path | None:
     spy = [float(r["spy"]) for r in rows]
     j, s = common.stats(joe, dates), common.stats(spy, dates)
     pct = lambda x: "n/a" if x is None else f"{x:.1%}"
-    line = lambda name, x, v: f"| {name} | {pct(x['total'])} | {pct(x['annual'])} | {pct(x['volatility'])} | {pct(x['worst'])} | ${500_000 * v:,.0f} |"
+    line = lambda name, x, v: f"| {name} | {pct(x['total'])} | {pct(x['annual'])} | {pct(x['volatility'])} | {pct(x['worst'])} | ${1_000_000 * v:,.0f} |"
     text = "\n".join([
         f"# The Joe 20 @ 18% forward test: {month}", "",
         f"From the close of {rows[0]['date']} to the close of {rows[-1]['date']}. Hypothetical performance of frozen, published rules"
         " (PREREGISTRATION-JOE20.md), computed from closing prices; not an account, not a recommendation, and no promise of any"
         " future result. As in an IRA: no tax; the SEC fee is the only trading cost; cash earns nothing.", "",
-        "| | Total return | Annual return | Volatility | Worst drop | $500,000 is now |", "|---|---|---|---|---|---|",
+        "| | Total return | Annual return | Volatility | Worst drop | $1,000,000 is now |", "|---|---|---|---|---|---|",
         line("Joe 20 @ 18%", j, joe[-1]), line("SPY, fully invested", s, spy[-1]), "",
         f"Stock share today: {float(rows[-1]['stock_share']):.0%}. Annual return is shown once the track is a year old; the"
         " comparison the pre-registration tests is made at one, three and five years.", ""])

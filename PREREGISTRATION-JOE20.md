@@ -85,6 +85,10 @@ In the founder's words: "We predict that there will be a bad year here and there
 
 Hypothetical performance of published rules, before tax, computed from closing prices. It is not an account, not an offer to buy or sell anything, not investment advice, and not a promise or prediction of any customer's result. Any figure from it shown in marketing is labelled as hypothetical forward performance, with its dates.
 
-## 7. Amendment of December 15, 2026: when the first ranking's answers were kept
+## 10. Amendment of December 15, 2026: when the first ranking's answers were kept
 
 Section 3 says the first ranking is built from answers "kept by Tangent Atlas's ledger on the evening of December 11". They were not. The ledger's run on December 8 priced the ranking at December 8's closes (a fault found on December 11 and fixed), and the answers of that run were not used. The ledger ran the ranking again on the evening of December 15, 2026 (New York), asking EODHD for every answer afresh, priced at the close of December 11, within the 7 days of the ranking day that section 4 allows; each answer's fetch time is in its store's `index.tsv`. The first ranking is built from those answers alone, and the manifest's SHA-256 is published in [archive/hashes.csv](archive/hashes.csv) on the day `prepare` is run (not on December 11). The first weights (the rebalance of December 18) and the start (the close of December 31) are unchanged. Because the ranking is read from EODHD's answers as they stood on December 15, a later revision by the vendor of a share count or a close cannot change it.
+
+## 11. Amendment of December 16, 2026: a second model beside this one
+
+Section 1 says the public test runs one model. On December 16, 2026, before this version was frozen, Tangent Atlas added a second, the Joe 100 Quality @ 20% (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest US companies, at a 20% volatility target, from the same rankings and on the same days. It is run beside the Joe 20 @ 18% and reported beside it; nothing in the Joe 20 @ 18%'s rules, start or claim changes. The Joe 10, Joe 25, Joe 50 and Joe 100 (by market value) still end at the close of December 31, 2026, as a beta record.
