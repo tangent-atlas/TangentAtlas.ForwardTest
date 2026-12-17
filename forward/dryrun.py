@@ -1,4 +1,4 @@
-"""The dry run: the Joe 20 Size @ 18% and the Joe 100 Quality @ 18% run by their own code from the close of December 16 to the close
+"""The dry run: the Joe 20 @ 18% by Size and the Joe 100 @ 18% by Quality run by their own code from the close of December 16 to the close
 of December 30, 2026, to find faults before the record starts. **Not part of the record.**
 
     python -m forward.dryrun daily      # start both (the first time) and bring them up to the latest close, to December 30
@@ -9,7 +9,7 @@ Each model runs exactly as it will from December 31, with four differences, all 
   from the December 18 rebalance), and the December 18 rebalance is then carried out as a quarter's rebalance, so the dry run
   also trades one;
 - the rankings are read only from the answers kept (EODHD's for December 11), never asked of EODHD, so the dry run cannot
-  add to or change a kept store; the Joe 100 Quality's SEC answers are kept in the dry run's own folder;
+  add to or change a kept store; the Joe 100 by Quality's SEC answers are kept in the dry run's own folder;
 - its state, series, hashes and summary are written to DRYRUN_DIR (the private archive repository's dryrun/ folder), never to
   this repository's state/, data/, reports/ or archive/.
 """

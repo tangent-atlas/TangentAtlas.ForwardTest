@@ -1,10 +1,10 @@
-# Pre-registration §24: the Joe 20 Size @ 18%
+# Pre-registration §24: the Joe 20 @ 18% by Size
 
-*Written December 9, 2026. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 20 Size @ 18%'s first close (December 31, 2026). A change to these rules is a new model, published as such.*
+*Written December 9, 2026. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 20 @ 18% by Size's first close (December 31, 2026). A change to these rules is a new model, published as such.*
 
 ## 1. What is tested, and why this model
 
-The Joe 20 Size @ 18% is a personal index of the 20 largest US companies, held at an 18% volatility target (the name gives both settings), compared with an S&P 500 fund (SPY) held fully invested. It tests one plain claim: **a higher return than SPY, at about SPY's risk.**
+The Joe 20 @ 18% by Size is a personal index of the 20 largest US companies, held at an 18% volatility target (the name gives both settings), compared with an S&P 500 fund (SPY) held fully invested. It tests one plain claim: **a higher return than SPY, at about SPY's risk.**
 
 **When and why it was chosen, stated plainly.** On December 8, 2026 Tangent Atlas decided that its public forward test would run one model, chosen for the comparison a customer understands at once: a constant-volatility personal index against the fully invested index fund he would otherwise own. "Less risk" is abstract; "more return for the same risk" is not. The settings come from a backtest run on December 5, 2026, of the five years to the December 4, 2026 close (exploratory; before tax; cash earning nothing): 20 companies at an 18% target returned 13.5% a year at 17.4% volatility with a worst drop of −24.1%, against SPY's 11.5% at 17.5% and −24.5%. That is one five-year window, in which the largest companies did well; backtests of new strategies usually show more than they later earn. It is why these settings were chosen, not evidence that the claim will hold. This test is that evidence, from prices that did not exist when the rules were written.
 
@@ -26,7 +26,7 @@ The Joe 20 Size @ 18% is a personal index of the 20 largest US companies, held a
 - Each close, the target share in stocks is min(1, 18% ÷ the stock holdings' volatility over the last 21 trading days, annualized with 252 days). The rest is cash, earning nothing.
 - If the target differs from the current share in stocks by more than 2 points, every holding is traded to its target (the new share × its weight).
 - Otherwise the share is left where it drifted, and a holding is traded back to its weight only when it is more than 0.5% of the portfolio away from it.
-- 18% is about SPY's own volatility over long periods (17.5% over the five years to December 4, 2026; about 18.5% over 1993–2026). In calm markets the Joe 20 Size @ 18% is fully invested; in storms it holds cash.
+- 18% is about SPY's own volatility over long periods (17.5% over the five years to December 4, 2026; about 18.5% over 1993–2026). In calm markets the Joe 20 @ 18% by Size is fully invested; in storms it holds cash.
 
 **Costs and taxes.** The SEC fee on sales (0.21 bp); no commission. As in an IRA: no tax. Cash earns nothing (a customer's reserve could earn a rate; the test leaves it out).
 
@@ -36,7 +36,7 @@ The portfolio arithmetic is [forward/holdings.py](forward/holdings.py), with 20 
 
 ## 3. The start
 
-- **The first ranking:** December 11, 2026, at its close. It is built from EODHD's answers kept by Tangent Atlas's ledger on the evening of December 11 (every answer the ledger's ranking run received), read from those answers alone. The manifest of the answers the Joe 20 Size @ 18%'s ranking used is hashed (SHA-256) and the hash published in [archive/hashes.csv](archive/hashes.csv) that evening.
+- **The first ranking:** December 11, 2026, at its close. It is built from EODHD's answers kept by Tangent Atlas's ledger on the evening of December 11 (every answer the ledger's ranking run received), read from those answers alone. The manifest of the answers the Joe 20 @ 18% by Size's ranking used is hashed (SHA-256) and the hash published in [archive/hashes.csv](archive/hashes.csv) that evening.
 - **The first weights:** the rebalance of December 18, 2026, at its close.
 - **The warm-up:** to give the thermostat its 21 days of history, the December 18 weights are held fully invested for the 45 calendar days to December 31, traded back to their weights at each close, in fractions, from adjusted closes. The warm-up only gives the thermostat its returns; it is not part of the record.
 - **The record starts at 1.0 at the close of December 31, 2026**: $1,000,000 in cash, invested in whole shares at the thermostat's first reading, taken at that close. SPY starts at 1.0 at the same close. January 4, 2027 is the first day counted.
@@ -48,15 +48,15 @@ Every quarterly ranking's EODHD answers (the bulk file, the symbol lists, each c
 
 ## 5. Parity with the ledger
 
-The ranking that customers' personal indexes use is computed by Tangent Atlas's ledger (C#); the Joe 20 Size @ 18%'s by this repository (Python). The two are kept separate and proven to give the same ranking from the same answers: `python -m forward.parity` rebuilds every ranking the ledger kept, from the answers the ledger used, and compares rank, company, CIK, trading day and market value to the cent. The results are published in [parity/results.csv](parity/results.csv) (counts and tickers; no prices). The check is run on the December 11, 2026 ranking before this version is released, and again on each quarterly ranking. A difference is explained, fixed in one implementation or the other, and noted in the README before the ranking is used.
+The ranking that customers' personal indexes use is computed by Tangent Atlas's ledger (C#); the Joe 20 @ 18% by Size's by this repository (Python). The two are kept separate and proven to give the same ranking from the same answers: `python -m forward.parity` rebuilds every ranking the ledger kept, from the answers the ledger used, and compares rank, company, CIK, trading day and market value to the cent. The results are published in [parity/results.csv](parity/results.csv) (counts and tickers; no prices). The check is run on the December 11, 2026 ranking before this version is released, and again on each quarterly ranking. A difference is explained, fixed in one implementation or the other, and noted in the README before the ranking is used.
 
 ## 6. Benchmark and the claim
 
-**SPY, fully invested**, total return from adjusted closes, from 1.0 at the close of December 31, 2026. Reported beside the Joe 20 Size @ 18% every month: total and annual return, volatility, worst drop.
+**SPY, fully invested**, total return from adjusted closes, from 1.0 at the close of December 31, 2026. Reported beside the Joe 20 @ 18% by Size every month: total and annual return, volatility, worst drop.
 
 **The claim** ("a higher return than SPY, at about SPY's risk") is evaluated at one, three and five years after the start, before tax. It **holds** at an evaluation when both:
-1. the Joe 20 Size @ 18%'s annual return exceeds SPY's, and
-2. the Joe 20 Size @ 18%'s volatility over the period is no more than 2 points above SPY's.
+1. the Joe 20 @ 18% by Size's annual return exceeds SPY's, and
+2. the Joe 20 @ 18% by Size's volatility over the period is no more than 2 points above SPY's.
 
 It **fails** if either does not. Also reported at each evaluation, whether or not the claim holds: the worst drop and the worst 12 months of each, the Sharpe ratio of each (with the 13-week Treasury bill rate), and the return difference's tracking error, so the reader can judge how much of the result is chance. One year is reported, but is too short to judge the claim: a lead of 2 points a year with about 8 to 10 points of tracking error is within chance for many years.
 
@@ -67,19 +67,19 @@ No exclusions are added, no setting is changed and the track is never restarted 
 ## 8. Predictions
 
 **The founder (F24), recorded December 9, 2026:**
-- **F24.1.** Over five-year periods the Joe 20 Size @ 18% outperforms SPY fully invested by **1 to 3 points a year**, before tax. The longer the period, the more confident the prediction.
+- **F24.1.** Over five-year periods the Joe 20 @ 18% by Size outperforms SPY fully invested by **1 to 3 points a year**, before tax. The longer the period, the more confident the prediction.
 - **F24.2.** At the three-year evaluation, the lead is also **1 to 3 points a year**.
-- **F24.3.** With the target at 18%, the Joe 20 Size @ 18%'s volatility stays in a tight band around **17%**: between 16% and 18% over the three-year and five-year periods.
-- **F24.4.** Years in which the Joe 20 Size @ 18% trails SPY are a minority, about **2 in 10**: at the five-year evaluation, no more than 2 of the calendar years 2027–2031.
-- **F24.5.** The backtests carry into the future: volatile years favour the Joe 20 Size @ 18%; long, calm rising markets favour SPY. Over several business cycles, time removes the noise and shows the strategy outperforming an index ETF.
+- **F24.3.** With the target at 18%, the Joe 20 @ 18% by Size's volatility stays in a tight band around **17%**: between 16% and 18% over the three-year and five-year periods.
+- **F24.4.** Years in which the Joe 20 @ 18% by Size trails SPY are a minority, about **2 in 10**: at the five-year evaluation, no more than 2 of the calendar years 2027–2031.
+- **F24.5.** The backtests carry into the future: volatile years favour the Joe 20 @ 18% by Size; long, calm rising markets favour SPY. Over several business cycles, time removes the noise and shows the strategy outperforming an index ETF.
 
 In the founder's words: "We predict that there will be a bad year here and there where we underperform, but on the scale of five year periods, we will outperform the SPY by 1% to 3%."
 
 **Claude:**
-- **Z1.** At three years, the Joe 20 Size @ 18%'s volatility is within 3 points of 18% and no more than 2 points above SPY's (condition 2 holds).
-- **Z2.** At three years, the Joe 20 Size @ 18%'s worst drop is no deeper than SPY's.
-- **Z3.** At three years, the difference in annual return (Joe 20 Size @ 18% minus SPY) is between −3 and +4 points. Claude's central estimate is about +1 point a year, half the five-year backtest's +2.0, because a backtest chosen for its result usually overstates what follows. Whether condition 1 holds at three years is close to a coin toss weighted somewhat in the Joe 20 Size @ 18%'s favour; at five years, somewhat more so.
-- **Z4.** In some single years the Joe 20 Size @ 18% trails SPY by more than 5 points (concentration in 20 companies); its worst 12 months may at times be deeper than SPY's even when its volatility is lower.
+- **Z1.** At three years, the Joe 20 @ 18% by Size's volatility is within 3 points of 18% and no more than 2 points above SPY's (condition 2 holds).
+- **Z2.** At three years, the Joe 20 @ 18% by Size's worst drop is no deeper than SPY's.
+- **Z3.** At three years, the difference in annual return (Joe 20 @ 18% by Size minus SPY) is between −3 and +4 points. Claude's central estimate is about +1 point a year, half the five-year backtest's +2.0, because a backtest chosen for its result usually overstates what follows. Whether condition 1 holds at three years is close to a coin toss weighted somewhat in the Joe 20 @ 18% by Size's favour; at five years, somewhat more so.
+- **Z4.** In some single years the Joe 20 @ 18% by Size trails SPY by more than 5 points (concentration in 20 companies); its worst 12 months may at times be deeper than SPY's even when its volatility is lower.
 
 ## 9. What this is not
 
@@ -91,20 +91,21 @@ Section 3 says the first ranking is built from answers "kept by Tangent Atlas's 
 
 ## 11. Amendments of December 16, 2026: a second model beside this one, and names that carry the ranking
 
-Section 1 says the public test runs one model. On December 16, 2026, before this version was frozen, Tangent Atlas added a second, the Joe 100 Quality @ 18% (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest US companies, at the same 18% volatility target, from the same rankings and on the same days. It is run beside the Joe 20 Size @ 18% and reported beside it; nothing in the Joe 20 Size @ 18%'s rules, start or claim changes. The Joe 10 Size, Joe 25 Size, Joe 50 Size and Joe 100 Size still end at the close of December 31, 2026, as a beta record.
+Section 1 says the public test runs one model. On December 16, 2026, before this version was frozen, Tangent Atlas added a second, the Joe 100 @ 18% by Quality (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest US companies, at the same 18% volatility target, from the same rankings and on the same days. It is run beside the Joe 20 @ 18% by Size and reported beside it; nothing in the Joe 20 @ 18% by Size's rules, start or claim changes. The Joe 10 by Size, Joe 25 by Size, Joe 50 by Size and Joe 100 by Size still end at the close of December 31, 2026, as a beta record.
 
-Also on December 16, every model is named with its ranking: **Size** (full market value) or **Quality** (profitability). This model, written "the Joe 20 @ 18%" until then, is the Joe 20 Size @ 18%; the beta tracks are the Joe 10 Size, Joe 25 Size, Joe 50 Size and Joe 100 Size. Only the names change. Files, state and commands keep their earlier names (joe20, joe10, joe25, joe50, joe100), and records already published keep the names they were published with.
+Also on December 16, every model is named with its ranking: **Size** (full market value) or **Quality** (profitability), in the form fixed on December 17, "Joe 20 @ 18% by Size". This model, written "the Joe 20 @ 18%" until then, is the Joe 20 @ 18% by Size; the beta tracks are the Joe 10 by Size, Joe 25 by Size, Joe 50 by Size and Joe 100 by Size. Only the names change. Files, state and commands keep their earlier names (joe20, joe10, joe25, joe50, joe100), and records already published keep the names they were published with.
 
 ## 12. Amendment of December 16, 2026: the record is traded at the Play Money Brokerage
 
 Section 2 says each trade is made at the closing price, the nearest whole number of shares to its target. That is a trade nobody can make: a real order is sized before the close, from a price seen before it. On December 16, 2026, before this version was frozen, Tangent Atlas decided that the record is the account of a broker that works as a real one does, traded by its ledger under the rules its customers' accounts follow. The ranking, the weights, the thermostat, the bands, the costs, the start and the claim do not change; only who places the orders, and the price they are sized from.
 
 - **The broker.** Tangent Atlas's Play Money Brokerage: a simulated broker, holding no real money, used by the ledger's test environment and by this test under the same rules. Its prices on a trading day are EODHD's delayed US prices (about 15 minutes behind the market), all US stocks asked for in one request each minute from 9:45 AM to 4:15 PM New York; it makes up no price. Before 9:45 a security's last price is its previous official close.
-- **The account.** One Play Money account per model, holding $1,000,000 at the start, in a household of its own, traded by Tangent Atlas's ledger and by nothing else.
+- **The accounts.** Three Play Money accounts in the stats tenant (stats@tangentatlas.com), each holding $1,000,000 in cash before the close of December 31, 2026: the Joe 20 @ 18% by Size and the Joe 100 @ 18% by Quality, each a personal index portfolio traded by Tangent Atlas's ledger and by nothing else; and **SPY Fully Invested**, the benchmark (below).
 - **The orders.** On each trading day the ledger reads the thermostat and the bands, with the delayed price of each holding standing in for that day's close, and sends the day's trades as market-on-close orders in whole shares, the nearest to each target (a tie to the even number). The broker accepts market-on-close orders until 4:05 PM New York, the exchanges' 3:50 PM cutoff moved by the feed's delay, and rejects any later. An order is not sized from a price more than 30 minutes old; such a holding is not traded that day.
 - **The fills.** Every order fills at EODHD's official closing price of that day, with the SEC fee on sales, never at a delayed price. The broker neither uses nor shows the official close until its order window has closed.
 - **Early closes.** On a day the exchanges close at 1:00 PM, every time above moves with the close: the cutoff is 1:05 PM and the prices stop at 1:15 PM.
 - **The record** is the account's value at each official close, from the broker's fills, dividends and splits, ÷ $1,000,000. The delayed prices are never used in the record or its statistics.
+- **SPY Fully Invested, the benchmark.** A manual portfolio, 100% SPY. At the close of December 31, 2026 it buys the whole number of SPY shares $1,000,000 pays for (the nearest below, so cash is never negative), with a market-on-close order sent by the ledger. Its one automatic action is reinvesting its dividends: on any trading day its cash is more than 0.5% of the account, the ledger buys the whole number of SPY shares that cash pays for, in the same way and at the same time as the models' orders. It is never otherwise traded or rebalanced. Section 6's benchmark is this account: the claim compares the Joe 20 @ 18% by Size with SPY Fully Invested, both at their official closes, with the same costs and the same order rules. SPY's total return from adjusted closes (every dividend reinvested on its ex-date) is reported beside it every month, as a check; the account trails it only by the cash waiting under the band, a few hundredths of a point a year.
 - **A missed day.** If no order of the day is accepted before the cutoff (the ledger or the broker not running, or the feed failing), nothing is traded that day: the holdings stand, the day is counted at its official close, and the next trading day trades as the rules then say. A missed trade is never made afterwards at a past close. Every missed day is listed in the month's report.
 - **The daily check.** After each close this repository reads the account's orders and fills from the broker, recomputes the day's trades from the rules, the official closes and the delayed prices the ledger sized them from (kept with each order), and publishes the count of differences in [parity/](parity/). A difference is explained in the month's report. The record stays the account's; the check shows how far it is from the rules.
 

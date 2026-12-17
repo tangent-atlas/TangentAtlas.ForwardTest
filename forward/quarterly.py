@@ -1,4 +1,4 @@
-"""The Joe 10's and the tiers' quarterly ranking, taken from the same ranking as the Joe 20 Size @ 18% (amendment of December 15, 2026).
+"""The Joe 10's and the tiers' quarterly ranking, taken from the same ranking as the Joe 20 @ 18% by Size (amendment of December 15, 2026).
 
 The ranking is forward/ranking.py (the TA500 rules, the ledger's method), read from the answers EODHD gave for that ranking
 day, kept in ANSWERS_DIR/<day>/ (the private archive repository; the manifest's hash is published by the Joe 20's `prepare`).

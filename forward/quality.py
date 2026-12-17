@@ -1,4 +1,4 @@
-"""The quality ranking of the Joe 100 Quality @ 18% (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest
+"""The quality ranking of the Joe 100 @ 18% by Quality (PREREGISTRATION-JOE100Q.md): the 100 most profitable of the 200 largest
 US companies, by the SEC filings each had made by the ranking day.
 
 It is the rule of the December 13, 2026 study (BackTest tag archive/sharpe-products, research/sharpe/profit_vs_cap.py,
@@ -17,7 +17,7 @@ the S&P 500's members:
   latest fiscal year known is used, if it ended no more than 550 days before the ranking day.
 - **The rank:** each company's percentile within its own group (gross profitability, or return on assets), so the two
   measures need not be comparable; most profitable first; ties by the measure itself, then by market value.
-- **Size:** the first 100. They are held cap-weighted, as the Joe 20 Size @ 18% is.
+- **Size:** the first 100. They are held cap-weighted, as the Joe 20 @ 18% by Size is.
 
 A company with no CIK, no company facts, or no fiscal year known within 550 days is not ranked.
 """
