@@ -1,5 +1,5 @@
 """The Joe 10's and the tiers' quarterly ranking, read from the answers kept for the day (amendment of December 15, 2026):
-the same ranking as the Joe 20 Size @ 18%'s, never the vendor's screener. A simulated vendor; no network."""
+the same ranking as the Joe 20 @ 18% by Size's, never the vendor's screener. A simulated vendor; no network."""
 import datetime as dt
 
 import pytest

@@ -55,7 +55,7 @@ class Portfolio:
     cash: float = 1.0
     sleeve_returns: list[float] = field(default_factory=list)
     stocks_after: float | None = None               # the stock holdings' value after the last close's trades
-    target: float = TARGET                          # the volatility target (the Joe 10's 15%; the Joe 20 Size @ 18% sets its own)
+    target: float = TARGET                          # the volatility target (the Joe 10's 15%; the Joe 20 @ 18% by Size sets its own)
 
     def value(self, adjusted: dict[str, float]) -> float:
         return self.cash + sum(u * adjusted[c] for c, u in self.units.items())
@@ -234,12 +234,12 @@ def report(month: str) -> Path | None:
     pct = lambda x: "n/a" if x is None else f"{x:.1%}"
     line = lambda name, x, v: f"| {name} | {pct(x['total'])} | {pct(x['annual'])} | {pct(x['volatility'])} | {pct(x['worst'])} | ${500_000 * v:,.0f} |"
     text = "\n".join([
-        f"# The Joe 10 Size forward test: {month}", "",
+        f"# The Joe 10 by Size forward test: {month}", "",
         f"From the close of {rows[0]['date']} to the close of {rows[-1]['date']}. Hypothetical performance of frozen, published rules"
         " (PREREGISTRATION-JOE10.md), computed from closing prices; not an account, not a recommendation. As in an IRA: no tax;"
         " the SEC fee is the only trading cost; cash earns nothing.", "",
         "| | Total return | Annual return | Volatility | Worst drop | $500,000 is now |", "|---|---|---|---|---|---|",
-        line("Joe 10 Size", j, joe[-1]), line("SPY", s, spy[-1]), line(f"SPY + {1 - scale:.0%} cash (same risk)", m, mixed[-1]), "",
+        line("Joe 10 by Size", j, joe[-1]), line("SPY", s, spy[-1]), line(f"SPY + {1 - scale:.0%} cash (same risk)", m, mixed[-1]), "",
         f"Stock share today: {float(rows[-1]['stock_share']):.0%}. Annual return is shown once the track is a year old.", ""])
     REPORTS.mkdir(exist_ok=True)
     path = REPORTS / f"joe10-{month}.md"
