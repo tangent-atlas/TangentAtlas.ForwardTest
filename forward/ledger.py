@@ -57,8 +57,8 @@ class Member:
 
 
 MEMBERS = [
-    Member("joe20-size", "Joe 20 @ 18% by Size", "joe20.csv", "joe20"),
-    Member("joe100-quality", "Joe 100 @ 18% by Quality", "joe100q.csv", "joe100q"),
+    Member("joe20-size", "Joe 20 by Size at 18%", "joe20.csv", "joe20"),
+    Member("joe100-quality", "Joe 100 by Quality at 18%", "joe100q.csv", "joe100q"),
     Member("spy-fully-invested", "SPY Fully Invested", "joe20.csv", "spy"),
 ]
 

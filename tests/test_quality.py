@@ -1,4 +1,4 @@
-"""The quality ranking (forward/quality.py) on company facts written by hand, and the Joe 100 @ 18% by Quality and the dry run on
+"""The quality ranking (forward/quality.py) on company facts written by hand, and the Joe 100 by Quality at 18% and the dry run on
 the simulated vendor and market of test_joe20.py, with a simulated SEC. No network."""
 import csv
 import datetime as dt
@@ -127,7 +127,7 @@ def test_the_joe100q_starts_at_the_close_of_december_31_from_the_quality_ranking
     assert len(filings.requests) == 40                                      # the SEC: the 40 largest, once each
     state = joe100q.load()
     assert sorted(state["portfolio"]["weights"]) == sorted(expected_top(market, joe100q.FIRST_RANKING, 40, 20))
-    assert state["model"] == "Joe 100 @ 18% by Quality" and state["target"] == 0.18
+    assert state["model"] == "Joe 100 by Quality at 18%" and state["target"] == 0.18
     with (tmp / "archive" / "hashes.csv").open() as f:
         assert "answers/2026-12-11-sec/manifest.tsv" in [r["file"] for r in csv.DictReader(f)]
 
@@ -142,7 +142,7 @@ def test_the_joe100q_starts_at_the_close_of_december_31_from_the_quality_ranking
     assert (tmp / "private" / "answers" / "2027-03-12-sec" / "manifest.tsv").exists()
     assert all(isinstance(n, int) and n > 0 for n in state["portfolio"]["shares"].values())
     report = joe100q.report("2027-02")
-    assert report is not None and "Joe 100 @ 18% by Quality" in report.read_text() and "$1,000,000 is now" in report.read_text()
+    assert report is not None and "Joe 100 by Quality at 18%" in report.read_text() and "$1,000,000 is now" in report.read_text()
 
 
 def test_a_kept_sec_store_is_never_asked_again(quality_world):
