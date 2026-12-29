@@ -140,11 +140,17 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "Kept on $(date -u +%F)"
           git push
+      - name: Timestamp the day's files (forward/stamp.py)
+        continue-on-error: true                   # without a proof the day is still committed; the next run's list covers it
+        run: |
+          python -m venv "$RUNNER_TEMP/ots"
+          "$RUNNER_TEMP/ots/bin/pip" install -q --require-hashes -r tools/timestamp-requirements.txt
+          PATH="$RUNNER_TEMP/ots/bin:$PATH" python -m forward.stamp | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
           git config user.name "forward-test"
           git config user.email "forward-test@users.noreply.github.com"
-          git add state data reports archive
+          git add state data reports archive timestamps
           last=$( [ -f state/joe20.json ] && jq -r .last_date state/joe20.json || jq -r .last_date state/joe10.json )
           git diff --cached --quiet || git commit -m "Close of $last"
           git push
