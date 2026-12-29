@@ -2,8 +2,8 @@
 
 EODHD corrects some closes in the days after it first publishes them. A day in a published series is therefore restated while
 it is within DAYS calendar days of the latest close (the days Tangent Atlas's ledger asks EODHD for again), and then stays as
-it is. Nothing is restated silently: each figure that changes is appended to revisions.csv beside its series, with what it
-was. Only the prices a day is valued at change: the shares and the cash held that day, and every trade, stay as they were made.
+it is. Each value and return restated is appended to revisions.csv beside its series, with what it was; the columns computed
+from them are computed again without being listed, and a change within the series' tolerance is ignored. Only the prices a day is valued at change: the shares and the cash held that day, and every trade, stay as they were made.
 """
 from __future__ import annotations
 
