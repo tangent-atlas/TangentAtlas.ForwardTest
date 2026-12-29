@@ -1,12 +1,12 @@
 # Pre-registration §25: the Joe 100 by Quality at 18%
 
-*DRAFT of December 16, 2026, for the founder's review. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 100 by Quality at 18%'s first close (December 31, 2026). A change to these rules is a new model, published as such.*
+*Written December 16, 2026. Frozen when version 1.4 of this repository is released and archived on Zenodo, before the Joe 100 by Quality at 18%'s first close (December 31, 2026). A change to these rules is a new model, published as such.*
 
 ## 1. What is tested, and why this model
 
 The Joe 100 by Quality at 18% is a personal index of the **100 most profitable of the 200 largest US companies**, weighted by market value, held at an **18% volatility target**, the Joe 20 by Size at 18%'s, compared with an S&P 500 fund (SPY) held fully invested. It runs beside the Joe 20 by Size at 18% (PREREGISTRATION-JOE20.md), on the same days, by the same portfolio arithmetic; only the ranking and the size differ. Together the two test whether a constant-volatility personal index beats the index fund a customer would otherwise own, ranked two ways: by size, and by quality.
 
-**When and why it was chosen, stated plainly.** On December 13, 2026 the founder asked whether a ranking other than market value would give a better risk-adjusted result. A backtest that day (exploratory; before tax; cash earning nothing; the S&P 500's members as the pool) compared the Joe 100 ranked by market value with the Joe 100 ranked by gross profitability (Novy-Marx, 2013), both at 18%. The most profitable 100 of the 200 largest, with financials ranked by return on assets, returned about 15.0% a year from March 2012 to November 2026 at a Sharpe ratio of about 0.95, against 14.1% and 0.89 for market value and 14.6% and 0.81 for SPY; it beat market value in about 60% of one-year periods, 95% of five-year periods and every ten-year period. The same study found two data faults (34 market holidays in the price file from May 2022, and a June 2026 rebalance on a holiday that held nothing for a quarter); a corrected rerun is recorded in section 10 before this is frozen. On December 16 the founder chose the model for the public test. A 20% target was considered, to bring its risk nearer SPY's, and set aside the same day: on corrected data it added about 0.3 points a year, left the portfolio 95% in stocks on average, and did not raise the Sharpe ratio (section 10). The thermostat never borrows, so no target brings this portfolio to SPY's volatility; it is expected to stay below it, and the claim below is written for that.
+**When and why it was chosen, stated plainly.** On December 13, 2026 the founder asked whether a ranking other than market value would give a better risk-adjusted result. A backtest that day (exploratory; before tax; cash earning nothing; the S&P 500's members as the pool) compared the Joe 100 ranked by market value with the Joe 100 ranked by gross profitability (Novy-Marx, 2013), both at 18%. The most profitable 100 of the 200 largest, with financials ranked by return on assets, returned about 15.0% a year from March 2012 to November 2026 at a Sharpe ratio of about 0.95, against 14.1% and 0.89 for market value and 14.6% and 0.81 for SPY; it beat market value in about 60% of one-year periods, 95% of five-year periods and every ten-year period. The same study found two data faults (34 market holidays in the price file from May 2022, and a June 2026 rebalance on a holiday that held nothing for a quarter); a corrected rerun is recorded in section 10. On December 16 the founder chose the model for the public test. A 20% target was considered, to bring its risk nearer SPY's, and set aside the same day: on corrected data it added about 0.3 points a year, left the portfolio 95% in stocks on average, and did not raise the Sharpe ratio (section 10). The thermostat never borrows, so no target brings this portfolio to SPY's volatility; it is expected to stay below it, and the claim below is written for that.
 
 **On corrected data** (section 10), the Joe 100 by Quality at 18% returned 17.4% a year from November 7, 2016 to October 23, 2026 at 14.4% volatility (Sharpe ratio 1.01, worst drop −21.7%), against SPY's 15.7% at 18.0% (0.77, −33.7%), and was 93% in stocks on average; from March 19, 2012 to November 4, 2026, 15.4% at 13.7% (0.99), against SPY's 14.3% at 16.6% (0.79).
 
@@ -60,8 +60,11 @@ As PREREGISTRATION-JOE20.md section 7: no exclusions added, no setting changed, 
 
 ## 8. Predictions
 
-**The founder (F25), to be recorded before the freeze:**
-- *(for the founder to write)*
+**The founder (F25), recorded December 29, 2026:**
+- **F25.1.** In the short term, the Joe 100 by Quality at 18% underperforms the Joe 20 by Size at 18%.
+- **F25.2.** Over the long term, 10 to 20 years, it probably catches up with the Joe 20 by Size at 18% and passes it.
+
+In the founder's words: "The Joe 100 will underperform the Joe 20 in the short term. Will probably catch up and pass the Joe 20 over the long term 10 to 20 years."
 
 **Claude:**
 - **Q1.** At three years, the Joe 100 by Quality at 18%'s volatility is between 12% and 16.5%, and below SPY's (condition 2 holds).
@@ -73,20 +76,20 @@ As PREREGISTRATION-JOE20.md section 7: no exclusions added, no setting changed, 
 
 Hypothetical performance of published rules, before tax, traded in a simulated account that holds no real money and filled at official closing prices. It is not a real account, not an offer to buy or sell anything, not investment advice, and not a promise or prediction of any customer's result. Any figure from it shown in marketing is labelled as hypothetical forward performance, with its dates.
 
-## 10. Before the freeze (to be removed from the frozen text)
+## 10. The corrected backtest and the first ranking
 
-- The corrected backtest (December 16, 2026; BackTest branch claude/project-thread-8xxljb, commit ad9e8e9: prices kept only on days SPY closed, which removes 34 market holidays and moves the June 2026 rebalance to June 18), run afresh from the SEC's filings; no trading costs or fees; cash earning nothing:
+**The corrected backtest** (December 16, 2026; BackTest branch claude/project-thread-8xxljb, commit ad9e8e9: prices kept only on days SPY closed, which removes 34 market holidays and moves the June 2026 rebalance to June 18), run afresh from the SEC's filings; no trading costs or fees; cash earning nothing:
 
-  | Nov 7, 2016 to Oct 23, 2026 | Joe 20 by Size at 18% | Quality at 18% | Quality at 20% | SPY |
-  |---|---|---|---|---|
-  | Annual return | 19.0% | 17.4% | 17.7% | 15.7% |
-  | Volatility | 15.9% | 14.4% | 15.1% | 18.0% |
-  | Sharpe ratio | 1.02 | 1.01 | 1.00 | 0.77 |
-  | Worst drop | −23.7% | −21.7% | −22.7% | −33.7% |
-  | Average share in stocks | 89% | 93% | 95% | 100% |
+| Nov 7, 2016 to Oct 23, 2026 | Joe 20 by Size at 18% | Quality at 18% | Quality at 20% | SPY |
+|---|---|---|---|---|
+| Annual return | 19.0% | 17.4% | 17.7% | 15.7% |
+| Volatility | 15.9% | 14.4% | 15.1% | 18.0% |
+| Sharpe ratio | 1.02 | 1.01 | 1.00 | 0.77 |
+| Worst drop | −23.7% | −21.7% | −22.7% | −33.7% |
+| Average share in stocks | 89% | 93% | 95% | 100% |
 
-  From March 19, 2012 to November 4, 2026, the quality portfolio at 20% returned 15.7% a year at 14.2% volatility (Sharpe 0.98, worst drop −22.7%), against SPY's 14.3% at 16.6% (0.79, −33.7%); at 18%, 15.4% at 13.7% (0.99). In block-bootstrap resamples (5,000, in three-month blocks) the 18% target's Sharpe ratio was ahead of 20%'s in 80 to 83%, and ahead of SPY's in 98%. The 50 most profitable of the 100 largest at 18% had a Sharpe ratio of 0.99 (2016) and 0.96 (2012); of the 200 largest, 0.93 and 0.87.
-- The first ranking's 100 companies and the count of financials ranked by return on assets, from the dry run.
-- The founder's predictions (F25).
-- The delay of EODHD's delayed prices while the market is open, measured on a trading day; if it is more than 20 minutes, the cutoff and the stop of PREREGISTRATION-JOE20.md section 12 are set again before the freeze.
-- The dry run at the Play Money Brokerage (December 21 to 30), and its daily checks.
+From March 19, 2012 to November 4, 2026, the quality portfolio at 20% returned 15.7% a year at 14.2% volatility (Sharpe 0.98, worst drop −22.7%), against SPY's 14.3% at 16.6% (0.79, −33.7%); at 18%, 15.4% at 13.7% (0.99). In block-bootstrap resamples (5,000, in three-month blocks) the 18% target's Sharpe ratio was ahead of 20%'s in 80 to 83%, and ahead of SPY's in 98%. The 50 most profitable of the 100 largest at 18% had a Sharpe ratio of 0.99 (2016) and 0.96 (2012); of the 200 largest, 0.93 and 0.87.
+
+**The first ranking** (December 11, 2026): 72 of the 100 companies are ranked by gross profitability, and 28 by return on assets because they have never reported a gross profit or a cost of revenue.
+- By gross profitability: AAPL, ABBV, ABNB, ABT, ADBE, AMAT, AMGN, ANET, APP, BSX, CI, CL, COP, CRM, CRWD, CSCO, CTAS, CVNA, DASH, DDOG, ECL, ELV, EW, FAST, FTNT, GILD, GOOGL, GWW, HD, IBM, ISRG, ITW, JNJ, KLAC, KO, LLY, LNG, LOW, LRCX, MCO, META, MMM, MNST, MO, MPWR, MRK, MSFT, MSI, MU, NET, NOW, NVDA, ORLY, PEP, PG, PLTR, PM, QCOM, ROST, RSG, SHW, SNDK, SNOW, SYK, TJX, TXN, UBER, UNH, VRT, VRTX, WDC, WMT.
+- By return on assets: AFL, ALL, AXP, BLK, BRK-B, BX, CEG, CMCSA, CSX, DIS, EOG, HCA, HLT, HOOD, MA, MAR, MCD, MRSH, NEE, NSC, PGR, PLD, SO, SPG, TRV, UNP, UPS, V.
