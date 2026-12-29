@@ -111,3 +111,14 @@ Section 2 says each trade is made at the closing price, the nearest whole number
 - **The daily check.** After each close this repository reads the account's orders and fills from the broker, recomputes the day's trades from the rules, the official closes and the delayed prices the ledger sized them from (kept with each order), and publishes the count of differences in [parity/](parity/). A difference is explained in the month's report. The record stays the account's; the check shows how far it is from the rules.
 
 Section 2's execution at the closing price is what the daily check computes, and what the warm-up (section 3) uses. Section 9's "computed from closing prices" now reads "traded in a simulated account that holds no real money and filled at official closing prices". Before December 31, 2026, both models are traded at the broker in a dry run, kept out of the record, to prove the daily check agrees.
+
+## 13. Note of December 29, 2026, before this version was frozen: the daily check
+
+Section 12 says that this repository recomputes each day's trades and publishes the count of differences, and that the dry run is to prove that check agrees. The program that does it every day was not finished when this version was frozen. What was checked by hand on the dry run, from the ledger's kept files and this repository's own code:
+
+- **The thermostat's reading.** After the closes of December 22 and 23, 2026, the ledger's share in stocks and the one computed here were 52.72% and 52.72%, then 71.17% and 71.15%, for the Joe 20 by Size at 18%, and 60.22% and 60.22%, then 84.53% and 84.53%, for the Joe 100 by Quality at 18%.
+- **The orders.** All 120 orders of December 24, 2026, the first day whose sizing prices were kept, are the whole numbers of shares that section 12's rules give at those prices.
+- **The prices' delay.** On the morning of December 29, 2026 (10:47 to 11:02 AM New York, 15 samples of 17 holdings and SPY), EODHD's delayed prices ran about 16 minutes behind the market, 19.2 at most. It was not measured in the minutes before a close.
+- **A fault found and fixed.** On December 23 the ledger sized its orders from the reading of the close before, not from that day's prices. It was corrected that evening, before the record started; December 24's orders were sized from that day's prices.
+
+Each day's orders, fills and sizing prices are kept from December 31, 2026. The daily check will be run on every one of those days, from the first, and its results published in [parity/](parity/) by January 15, 2027.
