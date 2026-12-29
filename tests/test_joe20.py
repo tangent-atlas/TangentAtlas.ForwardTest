@@ -120,3 +120,59 @@ def test_the_portfolio_uses_its_own_target(world):
     p.start({"A": 1.0})
     expected = min(1.0, 0.18 / common.rules.volatility(p.sleeve_returns[-21:]))
     assert p.stocks_after == pytest.approx(expected)
+
+
+def rows_of(path):
+    with path.open() as f:
+        return {r["date"]: r for r in csv.DictReader(f)}
+
+
+def run_through(market, first, last):
+    for day in [d for d in market.days if first <= d <= last]:
+        joe20.advance(joe20.load(), today=day)
+
+
+def started(world):
+    tmp, market, vendor = world
+    joe20.prepare(ledger_export(tmp / "export", vendor))
+    joe20.init(today=dt.date(2026, 12, 21))
+    run_through(market, dt.date(2026, 12, 22), dt.date(2027, 1, 8))
+    return tmp, market
+
+
+def test_a_corrected_close_restates_the_day_and_says_so(world):
+    tmp, market = started(world)
+    before = rows_of(joe20.TRACK)
+    held = next(r for r in joe20.load()["recent"] if r["date"] == "2027-01-08")
+    code = max(held["shares"], key=held["shares"].get)
+    corrected = dt.date(2027, 1, 8)
+    market.series[code][corrected]["close"] += 1.0
+    run_through(market, dt.date(2027, 1, 11), dt.date(2027, 1, 11))
+    after = rows_of(joe20.TRACK)
+    assert float(after["2027-01-08"]["joe20"]) - float(before["2027-01-08"]["joe20"]) == pytest.approx(held["shares"][code] / 1e6, abs=2e-8)
+    assert {d for d in before if after[d] != before[d]} == {"2027-01-08"}
+    log = list(csv.DictReader((joe20.TRACK.parent / "revisions.csv").open()))
+    assert [(r["through"], r["series"], r["date"], r["column"], r["was"]) for r in log] == [
+        ("2027-01-11", "joe20", "2027-01-08", "joe20", before["2027-01-08"]["joe20"])]
+
+    # Ten days on, the day is settled: a later correction changes nothing published.
+    settled = rows_of(joe20.TRACK)["2027-01-08"]
+    run_through(market, dt.date(2027, 1, 12), dt.date(2027, 1, 19))
+    market.series[code][corrected]["close"] += 1.0
+    run_through(market, dt.date(2027, 1, 20), dt.date(2027, 1, 20))
+    assert rows_of(joe20.TRACK)["2027-01-08"] == settled
+
+
+def test_spys_total_return_counts_its_dividend(world):
+    tmp, market = started(world)
+    # A 1% dividend on January 11: the vendor scales every adjusted close before it down, and leaves the closes alone.
+    ex = dt.date(2027, 1, 11)
+    before = rows_of(joe20.TRACK)
+    for day, bar in market.series["SPY"].items():
+        if day < ex:
+            bar["adjusted"] *= 0.99
+    run_through(market, ex, ex)
+    after = rows_of(joe20.TRACK)
+    close = lambda day: market.series["SPY"][dt.date.fromisoformat(day)]["close"]
+    assert float(after["2027-01-11"]["spy"]) / float(after["2027-01-08"]["spy"]) == pytest.approx(close("2027-01-11") / close("2027-01-08") / 0.99, abs=1e-7)
+    assert all(after[d] == before[d] for d in before)

@@ -6,7 +6,8 @@ From December 31, 2026 the record is traded at the Play Money Brokerage (PREREGI
 $1,000,000 each in the stats tenant, one per portfolio.  After each close the ledger writes the tenant's accounts to the
 forward test's storage container; the daily job reads that file with its own federated identity (no secret) and this module
 
-- appends each account's day (value, flow, return, cash and its share) to data/ledger-<slug>.csv, once per day;
+- appends each account's day (value, flow, return, cash and its share) to data/ledger-<slug>.csv, once per day, and restates
+  its latest days when the ledger has since valued them at a corrected close (forward/restate.py; data/revisions.csv);
 - sets each account's return beside its model's (data/joe20.csv, data/joe100q.csv; SPY Fully Invested beside the spy column)
   and reports the gap;
 - checks the rules an account can be seen to keep or break from its day: the account is there and valued, holds no negative
@@ -28,6 +29,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import restate
 from .common import ROOT
 
 PREFIX = "tangent-atlas/test-data/forward-test/"
@@ -115,6 +117,29 @@ def read_rows(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def _text(row: dict) -> dict[str, str]:
+    return {k: "" if row[k] is None else str(round(row[k], 8) if isinstance(row[k], float) else row[k]) for k in FIELDS}
+
+
+def published(snapshot: dict, member: Member, kept: list[dict], day: dict, ours: float | None, gap: float | None) -> list[dict]:
+    """The account's rows as the ledger has them now: its latest day, and the days already published. A day's cash is the one
+    published with it (the file has only today's), and a day the ledger can't value at the moment is left as it was."""
+    now = {d["date"]: d for h in snapshot.get("histories") or [] if h.get("accountId") == member.account_id for d in h.get("days") or []}
+    rows = []
+    for row in kept:
+        again = now.get(row["date"])
+        if again is None or row["date"] == day["date"] or again.get("value") is None:
+            continue
+        value, change, cash = float(again["value"]), _num(again.get("return")), _num(row["cash"] or None)
+        model = model_return(member, row["date"])
+        rows.append(_text({"date": row["date"], "value": value, "flow": float(again.get("flow") or 0), "return": change, "cash": cash,
+                           "cash_share": cash / value if value and cash is not None else None, "model_return": model,
+                           "gap": None if model is None or change is None else change - model}))
+    if day["value"] is not None or all(row["date"] != day["date"] for row in kept):
+        rows.append(_text({**day, "model_return": ours, "gap": gap}))
+    return rows
+
+
 def check(snapshot: dict, days: dict[str, dict | None], previous: dict[str, dict]) -> list[str]:
     """What the day breaks, as one line each (empty: the day keeps the rules that can be seen from it)."""
     problems = []
@@ -173,18 +198,13 @@ def daily(folder: Path) -> int:
             continue
         ours = model_return(member, day["date"])
         gap = None if ours is None or day["return"] is None else day["return"] - ours
-        if not rows or rows[-1]["date"] < day["date"]:
-            track(member).parent.mkdir(parents=True, exist_ok=True)
-            fresh = not track(member).exists()
-            with track(member).open("a", newline="") as f:
-                w = csv.DictWriter(f, FIELDS)
-                if fresh:
-                    w.writeheader()
-                w.writerow({k: ("" if v is None else (round(v, 8) if isinstance(v, float) else v)) for k, v in
-                            {**day, "model_return": ours, "gap": gap}.items()})
+        changes = restate.update(track(member), FIELDS, published(snapshot, member, rows, day, ours, gap), ["value", "return"], tolerance=5e-9)
         fmt = lambda x: "" if x is None else f"{x:+.3%}"
         lines.append(f"| {member.name} | {day['value'] or 0:,.2f} | {fmt(day['return'])} | {fmt(ours)} | {fmt(gap)} | "
                      f"{'' if day['cash_share'] is None else format(day['cash_share'], '.2%')} |")
+        for c in changes:
+            if c["column"] == "value":
+                lines.append(f"| ↳ {c['date']} restated at the corrected closes: {float(c['was']):,.2f} is now {float(c['now']):,.2f} | | | | | |")
         if gap is not None and abs(gap) > GAP_LIMIT:
             lines.append(f"| ↳ the account's day is {gap:+.2%} from its model's: worth a look | | | | | |")
 

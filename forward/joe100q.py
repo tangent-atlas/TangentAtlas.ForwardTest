@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import answers, common, holdings, joe10, quality, ranking, rules, sec
+from . import answers, common, holdings, joe10, quality, ranking, restate, rules, sec
 
 # The Joe 100 by Quality at 18%'s rules (frozen in PREREGISTRATION-JOE100Q.md).
 MODEL = "Joe 100 by Quality at 18%"
@@ -143,7 +143,8 @@ def advance(state: dict, today: dt.date | None = None) -> None:
     today = today or dt.date.today()
     p = portfolio_of(state)
     last = dt.date.fromisoformat(state["last_date"])
-    data = common.bars(sorted(held_codes(p) | {"SPY"}), last - dt.timedelta(days=10), today)
+    since = last - dt.timedelta(days=restate.DAYS + 10)      # the days still restated, and a close before each
+    data = common.bars(sorted(held_codes(p) | {"SPY"}), since, today)
     known = common.actions(sorted(held_codes(p)), last - dt.timedelta(days=10), today)
 
     def events(after: dt.date, until: dt.date, priced: dt.date) -> None:
@@ -166,7 +167,7 @@ def advance(state: dict, today: dt.date | None = None) -> None:
                 state["pending"] = None
             state["done"].append(key)
 
-    rows = []
+    closed = False
     for day in sorted(d for d in data["SPY"] if d > last):
         previous = dt.date.fromisoformat(state["last_date"])
         if state["started"] is not None:
@@ -196,23 +197,37 @@ def advance(state: dict, today: dt.date | None = None) -> None:
             events(day, day + dt.timedelta(days=1), day)                       # dated today: at today's close
             closes = common.closes_on({c: data[c] for c in held_codes(p)}, day)
             state["joe100q"] = p.value(closes) / START_VALUE
-            state["spy"] *= spy / state["spy_adjusted"]
             state["spy_adjusted"] = spy
         state["last_date"] = day.isoformat()
         if state["started"] is not None:
-            share = (state["joe100q"] - p.cash / START_VALUE) / state["joe100q"]
-            rows.append({"date": day.isoformat(), "stock_share": f"{share:.6f}", "joe100q": f"{state['joe100q']:.8f}",
-                         "spy": f"{state['spy']:.8f}"})
+            restate.remember(state, day.isoformat(), p.shares, p.cash)
+            closed = True
+    if closed:
+        publish(state, data, today)
     store_portfolio(state, p)
     save(state)
-    if rows:
-        new = not TRACK.exists()
-        TRACK.parent.mkdir(parents=True, exist_ok=True)
-        with TRACK.open("a", newline="") as f:
-            w = csv.DictWriter(f, FIELDS)
-            if new:
-                w.writeheader()
-            w.writerows(rows)
+
+
+def publish(state: dict, data: dict, today: dt.date) -> None:
+    """The series' new days, and its latest days again at the closes as the vendor has them now (forward/restate.py)."""
+    # SPY's total return is one adjusted series' ratio to its own start: the vendor rescales the past at every dividend, so an
+    # adjusted close kept from an earlier day can't be compared with today's (the dividend would be lost).
+    start = dt.date.fromisoformat(state["started"])
+    spy = common.bars(["SPY"], start, today)["SPY"]
+    sold = {c for held in state["recent"] for c in held["shares"]} - set(data)
+    if sold:
+        first = dt.date.fromisoformat(state["recent"][0]["date"])
+        data = {**data, **common.bars(sorted(sold), first - dt.timedelta(days=10), today)}
+    rows = []
+    for held in state["recent"]:
+        day = dt.date.fromisoformat(held["date"])
+        closes = common.closes_on({c: data[c] for c in held["shares"]}, day)
+        stocks = sum(n * closes[c] for c, n in held["shares"].items())
+        value = held["cash"] + stocks
+        state["joe100q"], state["spy"] = value / START_VALUE, common.adjusted_on({"SPY": spy}, day)["SPY"] / spy[start]["adjusted"]
+        rows.append({"date": held["date"], "stock_share": f"{stocks / value:.6f}", "joe100q": f"{state['joe100q']:.8f}",
+                     "spy": f"{state['spy']:.8f}"})
+    restate.update(TRACK, FIELDS, rows, ["joe100q", "spy"], tolerance=1e-6)
 
 
 def report(month: str) -> Path | None:

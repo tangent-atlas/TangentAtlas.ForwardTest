@@ -4,6 +4,7 @@ A public, dated record of how the **Joe 20 by Size at 18%** performs from Decemb
 
 - **The rules, the claim and the predictions:** [PREREGISTRATION-JOE20.md](PREREGISTRATION-JOE20.md), archived on Zenodo as version 1.4 before the first close.
 - **The track:** [data/joe20.csv](data/joe20.csv), updated after every US market close: the share in stocks, and the Joe 20 by Size at 18% and SPY, each starting at 1.0 at the close of December 31, 2026.
+- **Corrections:** EODHD corrects some closes in the days after a close. A published day is valued again at the corrected closes for 10 days and is then settled; every figure that changed is listed, with what it was, in `data/revisions.csv`.
 - **Monthly reports:** [reports/](reports/), every month, each also a release that Zenodo archives with its own DOI. Evaluations at one, three and five years.
 - **The answers kept:** every quarterly ranking's data from the vendor (EODHD) is kept privately, because it holds licensed prices; the SHA-256 of each ranking's manifest is published the same day in [archive/hashes.csv](archive/hashes.csv), so the ranking can later be rebuilt exactly and shown to have had no look-ahead.
 - **Parity with the ledger:** the ranking here and the one in Tangent Atlas's ledger are two independent implementations of the same rules, checked against each other on the same data: [parity/results.csv](parity/results.csv).
