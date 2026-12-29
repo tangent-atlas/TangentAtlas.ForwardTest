@@ -1,3 +1,4 @@
 ranked,purpose,file,sha256,listings
 2026-11-20,start of the tiers,ranking-2026-11-20.json,d161244fe0a77b2cae8748a664708c84a4b13bb52aa4832492574372b6df648e,478
 2026-12-11,EODHD answers for the Joe 20 @ 18%'s first ranking (kept by the ledger's run that evening),answers/2026-12-11/manifest.tsv,0558f124102475c1f1cab1420dae2326821635381b54305883986d13e42fdea3,4185
+2026-12-11,SEC company facts for the Joe 100 by Quality at 18%'s ranking of 2026-12-11,answers/2026-12-11-sec/manifest.tsv,e4447def0b13af5484d3eff5533272d83dcaccacd860ff32829bbffcd1922113,200
