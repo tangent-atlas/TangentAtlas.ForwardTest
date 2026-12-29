@@ -74,3 +74,34 @@ def test_no_file_is_not_a_failure(tmp_path, monkeypatch):
     setup(tmp_path, monkeypatch)
     (tmp_path / "empty").mkdir()
     assert ledger.daily(tmp_path / "empty") == 0
+
+
+def test_a_published_day_is_restated_when_the_ledger_revalues_it(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+
+    def day(date, value, ret):
+        return {"date": date, "value": value, "flow": 0, "return": ret}
+
+    def run(name, *days):
+        snap = snapshot(days[-1]["date"], [(1e6, 0.0)] * 3, [1000, 1000, 1000])
+        for history in snap["histories"]:
+            history["days"] = list(days)
+        write(tmp_path / name, snap)
+        assert ledger.daily(tmp_path / name) == 0
+
+    spy = tmp_path / "data" / "ledger-spy-fully-invested.csv"
+    rows = lambda: {r["date"]: r for r in csv.DictReader(spy.open())}
+    run("a", day("2026-12-31", 996034.046, -0.00396595))
+    run("b", day("2026-12-31", 996216.42, -0.00378358), day("2027-01-04", 1004028.56, 0.0078418101))
+    assert rows()["2026-12-31"]["value"] == "996216.42" and rows()["2026-12-31"]["return"] == "-0.00378358"
+    assert float(rows()["2026-12-31"]["cash_share"]) == round(1000 / 996216.42, 8)
+    assert abs(float(rows()["2026-12-31"]["gap"]) - (-0.00378358 - 0.005)) < 1e-8           # beside its model again
+    log = [r for r in csv.DictReader((tmp_path / "data" / "revisions.csv").open()) if r["series"] == "ledger-spy-fully-invested"]
+    assert [(r["date"], r["column"], r["was"], r["now"]) for r in log] == [
+        ("2026-12-31", "value", "996034.046", "996216.42"), ("2026-12-31", "return", "-0.00396595", "-0.00378358")]
+
+    # A day the ledger can't value at the moment keeps its figure, and one more than ten days back is settled.
+    run("c", day("2026-12-31", None, None), day("2027-01-04", 1004028.56, 0.0078418101), day("2027-01-05", 1004028.56, 0.0))
+    assert rows()["2026-12-31"]["value"] == "996216.42"
+    run("d", day("2026-12-31", 1.0, 0.5), day("2027-01-11", 1004028.56, 0.0))
+    assert rows()["2026-12-31"]["value"] == "996216.42"
