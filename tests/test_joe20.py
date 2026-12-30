@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from forward import answers, beta, common, joe10, joe20
+from forward import answers, common, joe10, joe20
 from tests.test_joe10 import FakeMarket
 
 CODES = [f"C{i:03d}" for i in range(60)]
