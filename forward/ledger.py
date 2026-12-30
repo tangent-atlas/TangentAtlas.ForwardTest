@@ -7,7 +7,8 @@ $1,000,000 each in the stats tenant, one per portfolio.  After each close the le
 forward test's storage container; the daily job reads that file with its own federated identity (no secret) and this module
 
 - appends each account's day (value, flow, return, cash and its share) to data/ledger-<slug>.csv, once per day, and restates
-  its latest days when the ledger has since valued them at a corrected close (forward/restate.py; data/revisions.csv);
+  its latest days when the ledger has since valued them at a corrected close (forward/restate.py; data/revisions.csv); a day
+  before the start is the dry run's, not the record's, and goes to data/dry-run/ instead;
 - sets each account's return beside its model's (data/joe20.csv, data/joe100q.csv; SPY Fully Invested beside the spy column)
   and reports the gap;
 - checks the rules an account can be seen to keep or break from its day: the account is there and valued, holds no negative
@@ -34,6 +35,7 @@ from .common import ROOT
 
 PREFIX = "tangent-atlas/test-data/forward-test/"
 FIELDS = ["date", "value", "flow", "return", "cash", "cash_share", "model_return", "gap"]
+START = "2026-12-31"        # the record's first close; the days before it are the dry run's
 CASH_LIMIT = 0.005          # SPY Fully Invested reinvests once its cash is above 0.5%
 GAP_LIMIT = 0.0025          # an account's day this far from its model's (0.25 points) is reported for a look
 
@@ -69,8 +71,10 @@ def tenant_id() -> str:
     return os.environ.get("FORWARD_TEST_TENANT") or str(key_for("tenant"))
 
 
-def track(member: Member) -> Path:
-    return ROOT / "data" / f"ledger-{member.slug}.csv"
+def track(member: Member, day: str) -> Path:
+    """The file `day` belongs in: the record's, or before its start the dry run's."""
+    folder = ROOT / "data" if day >= START else ROOT / "data" / "dry-run"
+    return folder / f"ledger-{member.slug}.csv"
 
 
 def _num(x) -> float | None:
@@ -190,15 +194,16 @@ def daily(folder: Path) -> int:
     lines = [f"### The Play Money accounts, close of {snapshot.get('day')}", "",
              "| Account | Value | Day | Model's day | Gap | Cash |", "|---|---:|---:|---:|---:|---:|"]
     for member in MEMBERS:
-        rows = read_rows(track(member))
-        previous[member.slug] = rows[-1] if rows else {}
         day = days[member.slug]
+        path = track(member, day["date"] if day else START)
+        rows = read_rows(path)
+        previous[member.slug] = rows[-1] if rows else {}
         if day is None:
             lines.append(f"| {member.name} | (none) | | | | |")
             continue
         ours = model_return(member, day["date"])
         gap = None if ours is None or day["return"] is None else day["return"] - ours
-        changes = restate.update(track(member), FIELDS, published(snapshot, member, rows, day, ours, gap), ["value", "return"], tolerance=5e-9)
+        changes = restate.update(path, FIELDS, published(snapshot, member, rows, day, ours, gap), ["value", "return"], tolerance=5e-9)
         fmt = lambda x: "" if x is None else f"{x:+.3%}"
         lines.append(f"| {member.name} | {day['value'] or 0:,.2f} | {fmt(day['return'])} | {fmt(ours)} | {fmt(gap)} | "
                      f"{'' if day['cash_share'] is None else format(day['cash_share'], '.2%')} |")
