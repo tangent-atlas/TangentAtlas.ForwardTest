@@ -107,15 +107,18 @@ def test_a_published_day_is_restated_when_the_ledger_revalues_it(tmp_path, monke
     assert rows()["2026-12-31"]["value"] == "996216.42"
 
 
-def test_the_dry_run_is_kept_out_of_the_record(tmp_path, monkeypatch):
+def test_the_dry_run_is_never_published(tmp_path, monkeypatch, capsys):
     setup(tmp_path, monkeypatch)
-    for day, value in (("2026-12-29", 998_000.0), ("2026-12-30", 997_000.0), ("2026-12-31", 1_000_000.0)):
+    for day, value in (("2026-12-30", 997_000.0), ("2026-12-31", 1_000_000.0)):
         snap = snapshot(day, [(value, 0.0)] * 3, [1000, 1000, 1000])
         for history in snap["histories"]:
             history["days"] = history["days"][-1:]                  # the helper's own December 30 left out
         write(tmp_path / day, snap)
         assert ledger.daily(tmp_path / day) == 0
-    dates = lambda path: [r["date"] for r in csv.DictReader(path.open())]
+        if day < ledger.START:
+            assert not list((tmp_path / "data").glob("ledger-*"))
+            assert "997,000" not in capsys.readouterr().out         # the run's summary is public too
+            assert (tmp_path / "private" / f"{day}.json").exists()
     for member in ledger.MEMBERS:
-        assert dates(tmp_path / "data" / f"ledger-{member.slug}.csv") == ["2026-12-31"]
-        assert dates(tmp_path / "data" / "dry-run" / f"ledger-{member.slug}.csv") == ["2026-12-29", "2026-12-30"]
+        rows = list(csv.DictReader((tmp_path / "data" / f"ledger-{member.slug}.csv").open()))
+        assert [r["date"] for r in rows] == ["2026-12-31"]

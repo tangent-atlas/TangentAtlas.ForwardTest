@@ -104,7 +104,8 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           DRYRUN_DIR: private/dryrun
         run: |
-          python -m forward.dryrun daily | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p private/dryrun
+          python -m forward.dryrun daily > private/dryrun/last-run.txt   # kept private: this run's summary is public
       - uses: actions/download-artifact@v4
         if: (github.event.inputs.command || 'daily') == 'daily'
         continue-on-error: true
