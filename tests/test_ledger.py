@@ -105,3 +105,17 @@ def test_a_published_day_is_restated_when_the_ledger_revalues_it(tmp_path, monke
     assert rows()["2026-12-31"]["value"] == "996216.42"
     run("d", day("2026-12-31", 1.0, 0.5), day("2027-01-11", 1004028.56, 0.0))
     assert rows()["2026-12-31"]["value"] == "996216.42"
+
+
+def test_the_dry_run_is_kept_out_of_the_record(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    for day, value in (("2026-12-29", 998_000.0), ("2026-12-30", 997_000.0), ("2026-12-31", 1_000_000.0)):
+        snap = snapshot(day, [(value, 0.0)] * 3, [1000, 1000, 1000])
+        for history in snap["histories"]:
+            history["days"] = history["days"][-1:]                  # the helper's own December 30 left out
+        write(tmp_path / day, snap)
+        assert ledger.daily(tmp_path / day) == 0
+    dates = lambda path: [r["date"] for r in csv.DictReader(path.open())]
+    for member in ledger.MEMBERS:
+        assert dates(tmp_path / "data" / f"ledger-{member.slug}.csv") == ["2026-12-31"]
+        assert dates(tmp_path / "data" / "dry-run" / f"ledger-{member.slug}.csv") == ["2026-12-29", "2026-12-30"]
