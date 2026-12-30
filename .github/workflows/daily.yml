@@ -65,7 +65,6 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     env:
-      ARCHIVE_DIR: archive-private          # the beta tiers' ranking archive (to December 31, 2026): licensed, never committed here
       ANSWERS_DIR: private/answers          # EODHD's answers for each Joe 20 by Size at 18% ranking: licensed, kept in the private repository
     steps:
       - uses: actions/checkout@v5
@@ -94,7 +93,7 @@ jobs:
           case "$COMMAND" in
             init-joe20) python -m forward.joe20 init ;;
             init-joe100q) python -m forward.joe100q init ;;
-            daily) python -m forward.joe10 daily && python -m forward.tiers daily && python -m forward.beta final && python -m forward.joe20 daily && python -m forward.joe100q daily ;;
+            daily) python -m forward.joe20 daily && python -m forward.joe100q daily ;;
             *) echo "Unknown command: $COMMAND" && exit 1 ;;
           esac
       - name: Dry run of both models, to December 30, 2026 (not part of the record; kept in the private repository)
@@ -124,9 +123,6 @@ jobs:
       - name: Keep new answers and archive files in the private repository
         run: |
           shopt -s nullglob
-          for f in archive-private/*.json; do
-            [ -e "private/$(basename "$f")" ] || cp "$f" private/      # an archived file is never overwritten
-          done
           cd private
           (find answers -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort) > ../answers-after.txt || true
           # A ranking's answers are added once, in a new folder; a folder kept before is never changed.
@@ -151,7 +147,7 @@ jobs:
           git config user.name "forward-test"
           git config user.email "forward-test@users.noreply.github.com"
           git add state data reports archive timestamps
-          last=$( [ -f state/joe20.json ] && jq -r .last_date state/joe20.json || jq -r .last_date state/joe10.json )
+          last=$(jq -r .last_date state/joe20.json)
           git diff --cached --quiet || git commit -m "Close of $last"
           git push
       - name: Monthly release
@@ -163,13 +159,3 @@ jobs:
           cat "${{ steps.run.outputs.report }}" > notes.md
           [ -n "${{ steps.run.outputs.report_joe100q }}" ] && { echo; cat "${{ steps.run.outputs.report_joe100q }}"; } >> notes.md
           gh release create "v$MONTH" --title "Results through $MONTH" --notes-file notes.md
-      - name: The beta record's final release
-        if: steps.run.outputs.beta_report != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cat "${{ steps.run.outputs.beta_report }}" > notes.md
-          for f in reports/joe10-2026-12.md reports/joe25-2026-12.md reports/joe50-2026-12.md reports/joe100-2026-12.md; do
-            [ -f "$f" ] && { echo; cat "$f"; } >> notes.md
-          done
-          gh release create "beta-final" --title "The beta record, to December 31, 2026" --notes-file notes.md
