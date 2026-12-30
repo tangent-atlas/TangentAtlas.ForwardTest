@@ -7,8 +7,8 @@ $1,000,000 each in the stats tenant, one per portfolio.  After each close the le
 forward test's storage container; the daily job reads that file with its own federated identity (no secret) and this module
 
 - appends each account's day (value, flow, return, cash and its share) to data/ledger-<slug>.csv, once per day, and restates
-  its latest days when the ledger has since valued them at a corrected close (forward/restate.py; data/revisions.csv); a day
-  before the start is the dry run's, not the record's, and goes to data/dry-run/ instead;
+  its latest days when the ledger has since valued them at a corrected close (forward/restate.py; data/revisions.csv);
+  a day before the start is the dry run's, not the record's, and nothing of it is written or printed here;
 - sets each account's return beside its model's (data/joe20.csv, data/joe100q.csv; SPY Fully Invested beside the spy column)
   and reports the gap;
 - checks the rules an account can be seen to keep or break from its day: the account is there and valued, holds no negative
@@ -35,7 +35,7 @@ from .common import ROOT
 
 PREFIX = "tangent-atlas/test-data/forward-test/"
 FIELDS = ["date", "value", "flow", "return", "cash", "cash_share", "model_return", "gap"]
-START = "2026-12-31"        # the record's first close; the days before it are the dry run's
+START = "2026-12-31"        # the record's first close; the days before it are the dry run's, never published
 CASH_LIMIT = 0.005          # SPY Fully Invested reinvests once its cash is above 0.5%
 GAP_LIMIT = 0.0025          # an account's day this far from its model's (0.25 points) is reported for a look
 
@@ -71,10 +71,8 @@ def tenant_id() -> str:
     return os.environ.get("FORWARD_TEST_TENANT") or str(key_for("tenant"))
 
 
-def track(member: Member, day: str) -> Path:
-    """The file `day` belongs in: the record's, or before its start the dry run's."""
-    folder = ROOT / "data" if day >= START else ROOT / "data" / "dry-run"
-    return folder / f"ledger-{member.slug}.csv"
+def track(member: Member) -> Path:
+    return ROOT / "data" / f"ledger-{member.slug}.csv"
 
 
 def _num(x) -> float | None:
@@ -189,13 +187,17 @@ def daily(folder: Path) -> int:
         if not target.exists():                      # a kept day is never overwritten
             shutil.copyfile(path, target)
 
+    if (snapshot.get("day") or path.stem) < START:
+        print(f"The ledger's day is before the record starts ({START}): nothing published.")
+        return 0
+
     days = {m.slug: account_day(snapshot, m) for m in MEMBERS}
     previous = {}
     lines = [f"### The Play Money accounts, close of {snapshot.get('day')}", "",
              "| Account | Value | Day | Model's day | Gap | Cash |", "|---|---:|---:|---:|---:|---:|"]
     for member in MEMBERS:
         day = days[member.slug]
-        path = track(member, day["date"] if day else START)
+        path = track(member)
         rows = read_rows(path)
         previous[member.slug] = rows[-1] if rows else {}
         if day is None:
